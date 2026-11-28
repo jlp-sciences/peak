@@ -18,7 +18,7 @@ function liveBarHTML() {
     <span class="lb-txt"><b>${name}</b><small>${sub ? sub + ' · ' : ''}<span id="lb-min">${mins} min</span></small></span>
     <span class="lb-rest" id="lb-rest" ${REST.end ? '' : 'hidden'}><em>REST</em><strong id="lb-rest-t">${REST.end ? fmtClock(Math.max(0, (REST.end - Date.now()) / 1000)) : ''}</strong></span>
     <span class="lb-chev">${svg('chev', 18, 2)}</span>
-    <i class="lb-prog" style="width:${sp.pct}%"></i>
+    <i class="lb-track"><i class="lb-prog" style="width:${sp.pct}%"></i></i>
   </button>`;
 }
 /* keep the rest time and the minutes live without re-drawing the screen */

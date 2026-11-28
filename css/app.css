@@ -657,7 +657,7 @@ html[data-mode="light"] .frame svg { background: var(--frame); }
 .hold-stop { width: 100%; }
 .hold[data-phase="switch"] .hold-ph { color: var(--Rt); }
 /* session-in-progress bar (every screen but the session) */
-.livebar { position: fixed; z-index: 21; left: 10px; right: 10px; bottom: calc(var(--nav-h) + 8px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 12px; padding: 10px 12px 13px 14px; border-radius: 18px; border: 1px solid var(--line2); background: var(--card2); color: var(--text); text-align: left; overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+.livebar { position: fixed; z-index: 21; left: 10px; right: 10px; bottom: calc(var(--nav-h) + 8px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 12px; padding: 10px 12px 20px 14px; border-radius: 18px; border: 1px solid var(--line2); background: var(--card2); color: var(--text); text-align: left; overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
 .livebar .ring { flex-shrink: 0; width: 26px; height: 26px; }
 .lb-txt { display: flex; flex-direction: column; gap: 1px; flex-grow: 1; min-width: 0; }
 .lb-txt b { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -668,7 +668,8 @@ html[data-mode="light"] .frame svg { background: var(--frame); }
 .lb-rest strong { font-family: var(--display); font-size: 20px; font-variant-numeric: tabular-nums; }
 .livebar.ending .lb-rest strong { color: var(--Rt); }
 .lb-chev { color: var(--muted); display: flex; }
-.lb-prog { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--Lt); border-radius: 0 2px 2px 0; transition: width .3s; }
+.lb-track { position: absolute; left: 14px; right: 14px; bottom: 7px; height: 5px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.lb-prog { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--L), #4ADE80); transition: width .3s; }
 .app.has-live { padding-bottom: calc(var(--nav-h) + 76px + env(safe-area-inset-bottom)); }
 .app.has-live:not(.view-session) .rest { display: none; }
 html[data-mode="light"] .livebar { background: #FFFFFF; box-shadow: 0 6px 20px rgba(20,30,50,.14); }
@@ -676,3 +677,5 @@ html[data-mode="light"] .livebar { background: #FFFFFF; box-shadow: 0 6px 20px r
   .livebar { left: calc(var(--rail-w) + 50% - var(--rail-w) / 2); transform: translateX(-50%); right: auto; width: min(560px, calc(100% - var(--rail-w) - 48px)); bottom: 20px; }
   .app.has-live { padding-bottom: 100px; }
 }
+/* progress rings (session list, live bar): no calendar outline, svg centred */
+.ex-row .ring, .livebar .ring { border: 0; border-radius: 0; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; vertical-align: middle; }
