@@ -1,7 +1,7 @@
 /* Peak — app logic (vanilla JS, no build step). */
 'use strict';
 
-const APP_VERSION = '1.12.0';
+const APP_VERSION = '1.12.1';
 const STORE_KEY = 'peak.v1';
 
 /* ---------- helpers ---------- */
@@ -367,7 +367,7 @@ function beep() {
     [0, 0.25, 0.5].forEach((t) => {
       const o = audioCtx.createOscillator(), g = audioCtx.createGain();
       o.frequency.value = 880; g.gain.setValueAtTime(0.0001, audioCtx.currentTime + t);
-      g.gain.exponentialRampToValueAtTime(0.4, audioCtx.currentTime + t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.55, audioCtx.currentTime + t + 0.02);
       g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + t + 0.18);
       o.connect(g); g.connect(audioCtx.destination); o.start(audioCtx.currentTime + t); o.stop(audioCtx.currentTime + t + 0.2);
     });
@@ -867,6 +867,9 @@ function restoreView() {
   if (ok[o.view] && !ok[o.view]()) return;
   VIEW_STATE.forEach((k) => { if (o[k] != null) UI[k] = o[k]; });
 }
+/* no pinch-zoom (iOS ignores user-scalable=no) */
+['gesturestart', 'gesturechange'].forEach((n) => document.addEventListener(n, (e) => e.preventDefault(), { passive: false }));
+document.addEventListener('touchmove', (e) => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
 function boot() {
   load();
   restoreView();

@@ -3,6 +3,7 @@ from lib2 import _add
 from math import sin, cos, radians
 from batch4 import post, box, seat, pad, barbell, rack, scaled
 F = {}
+FEET = txt(170, 222, 'seen from the feet, lying on a bench', '#6B7383', size=12)
 A = ARROW + ground
 def S(j, work=()): return side(j, work)
 def stand(**kw): return P(x=176, lf=(3, -3), lb=(-5, 3), **kw)
@@ -22,7 +23,7 @@ def inc(up):
     return j
 i1, i2 = inc(False), inc(True)
 ib = '<path d="M84 70 L170 150 L180 140 L96 60 Z" fill="#4B5260"/><rect x="150" y="150" width="60" height="10" rx="3" fill="#4B5260"/><rect x="170" y="160" width="8" height="54" fill="#4B5260"/>'
-F['inclinedb'] = [('Bench at 30°, dumbbells at chest level', A + ib + S(i1, ('armF',)) + db(*i1['hF'])), ('Press up until the arms are straight', A + ib + S(i2, ('armF',)) + db(*i2['hF']) + arrow('M220 90 L220 40'))]
+F['inclinedb'] = [('Bench at 30°, dumbbells at chest level', A + ib + S(i1, ('armF',)) + dbe(*i1['hF'])), ('Press up until the arms are straight', A + ib + S(i2, ('armF',)) + dbe(*i2['hF']) + arrow('M220 90 L220 40'))]
 
 # Chest press machine
 def cpm(out):
@@ -36,8 +37,8 @@ F['chestpress'] = [('Handles at mid-chest, back on the pad', A + cm + S(m1, ('ar
 cx, cy = 170, 140
 F['fly'] = [('Arms open wide, slight bend in the elbows', ARROW + topfig2(cx, cy, -90, ((cx - 92, cy - 20), (cx + 92, cy - 20))) + cable((22, cy - 20), (cx - 92, cy - 20)) + cable((318, cy - 20), (cx + 92, cy - 20)) + post(10, cy - 30, cy - 10, 12) + post(318, cy - 30, cy - 10, 12) + ABOVE),
             ('Bring the hands together in front of the chest', ARROW + topfig2(cx, cy, -90, ((cx - 10, cy - 80), (cx + 10, cy - 80))) + cable((22, cy - 20), (cx - 10, cy - 80)) + cable((318, cy - 20), (cx + 10, cy - 80)) + post(10, cy - 30, cy - 10, 12) + post(318, cy - 30, cy - 10, 12) + ABOVE + arrow('M84 90 Q120 50 150 50') + arrow('M256 90 Q220 50 190 50'))]
-F['dbfly'] = [('Lying, arms open wide, elbows soft', ARROW + topfig2(cx, cy, -90, ((cx - 92, cy - 4), (cx + 92, cy - 4))) + db(cx - 92, cy - 4, False) + db(cx + 92, cy - 4, False) + ABOVE),
-              ('Bring the dumbbells together over the chest', ARROW + topfig2(cx, cy, -90, ((cx - 12, cy - 78), (cx + 12, cy - 78))) + db(cx - 14, cy - 78, False) + db(cx + 14, cy - 78, False) + ABOVE + arrow('M84 100 Q110 60 140 54') + arrow('M256 100 Q230 60 200 54'))]
+F['dbfly'] = [('Lying on a bench, arms open wide, palms facing each other', ARROW + topfig2(cx, cy, -90, ((cx - 92, cy - 4), (cx + 92, cy - 4))) + dbe(cx - 92, cy - 4) + dbe(cx + 92, cy - 4) + FEET),
+              ('Bring the dumbbells together over the chest', ARROW + topfig2(cx, cy, -90, ((cx - 12, cy - 78), (cx + 12, cy - 78))) + dbe(cx - 14, cy - 80) + dbe(cx + 14, cy - 80) + FEET + arrow('M84 100 Q110 60 140 54') + arrow('M256 100 Q230 60 200 54'))]
 
 # Overhead press / seated DB press / Arnold / push-type overhead (front view, scaled to fit)
 def ohp_front(up, work=('armL', 'armR')):
@@ -61,7 +62,7 @@ F['cablelat'] = [('Side-on to the low cable, handle in the far hand', A + clr(Fa
 
 # Front raise / rear delt fly / upright row
 fr1 = stand(af=(4, 2), ab=(-4, 0)); fr2 = stand(af=(90, 90), ab=(-4, 0))
-F['frontraise'] = [('Dumbbells in front of the thighs', A + S(fr1, ('armF',)) + db(fr1['hF'][0], fr1['hF'][1] + 4)), ('Raise straight ahead to shoulder height', A + S(fr2, ('armF',)) + db(fr2['hF'][0] + 4, fr2['hF'][1]) + arrow('M250 170 Q276 140 270 100'))]
+F['frontraise'] = [('Dumbbells in front of the thighs', A + S(fr1, ('armF',)) + dbe(fr1['hF'][0], fr1['hF'][1] + 4)), ('Raise straight ahead to shoulder height', A + S(fr2, ('armF',)) + dbe(fr2['hF'][0] + 4, fr2['hF'][1]) + arrow('M250 170 Q276 140 270 100'))]
 rd1 = body((150, 122), 62, (182, 206), (176, 206), kb=(1, 0)); rd1['eF'], rd1['hF'] = ik(rd1['sh'], (rd1['sh'][0] + 2, rd1['sh'][1] + 60), UA, FA, (1, 0))
 cx2 = 170
 F['reardelt'] = [('Hinge forward, dumbbells under the shoulders', A + S(rd1, ('armF',)) + db(rd1['hF'][0], rd1['hF'][1] + 4)),
@@ -84,7 +85,7 @@ def kbk(ext):
     j = body((150, 118), 64, (182, 206), (150, 206), kb=(1, 0)); sh = j['sh']
     e = _add(sh, (-30, 14)); j['eF'] = e; j['hF'] = _add(e, (4, 30) if not ext else (-34, 2)); j['eB'], j['hB'] = ik(sh, (236, 150), UA, FA, (0, 1)); return j
 k1, k2 = kbk(False), kbk(True)
-F['kickback'] = [('Hand on a bench, upper arm along the body', A + bench(210, 300, 150) + S(k1, ('armF',)) + db(*k1['hF'])), ('Straighten the arm behind you', A + bench(210, 300, 150) + S(k2, ('armF',)) + db(*k2['hF']) + arrow('M150 130 L110 120'))]
+F['kickback'] = [('Hand on a bench, upper arm along the body', A + bench(210, 300, 150) + S(k1, ('armF',)) + db(*k1['hF'])), ('Straighten the arm behind you', A + bench(210, 300, 150) + S(k2, ('armF',)) + db(*k2['hF'], False) + arrow('M150 130 L110 120'))]
 
 # Bench dip
 def bd(down):

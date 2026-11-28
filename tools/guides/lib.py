@@ -5,6 +5,8 @@ def head(x,y,r=15,c=G): return f'<circle cx="{x}" cy="{y}" r="{r}" fill="{c}"/>'
 def db(x,y,horiz=True):
     if horiz: return f'<rect x="{x-16}" y="{y-3}" width="32" height="6" rx="3" fill="{EQ}"/><rect x="{x-20}" y="{y-9}" width="8" height="18" rx="2" fill="{EQ}"/><rect x="{x+12}" y="{y-9}" width="8" height="18" rx="2" fill="{EQ}"/>'
     return f'<rect x="{x-3}" y="{y-16}" width="6" height="32" rx="3" fill="{EQ}"/><rect x="{x-9}" y="{y-20}" width="18" height="8" rx="2" fill="{EQ}"/><rect x="{x-9}" y="{y+12}" width="18" height="8" rx="2" fill="{EQ}"/>'
+def dbe(x,y): return f'<circle cx="{x}" cy="{y}" r="10" fill="{EQ}"/><circle cx="{x}" cy="{y}" r="4" fill="#2A2F38"/>'
+def dbr(x,y,ang): return f'<g transform="rotate({ang:.0f} {x} {y})">' + db(x,y) + '</g>'
 def arrow(d,both=False): return f'<path d="{d}" fill="none" stroke="{W}" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#ah)" {"marker-start=\"url(#ah)\"" if both else ""}/>'
 ground='<line x1="16" y1="214" x2="324" y2="214" stroke="#2A2F38" stroke-width="3"/>'
 def bench(x1,x2,y): return f'<rect x="{x1}" y="{y}" width="{x2-x1}" height="12" rx="4" fill="{EQ}"/><rect x="{x1+10}" y="{y+12}" width="8" height="{214-y-12}" fill="#4B5260"/><rect x="{x2-18}" y="{y+12}" width="8" height="{214-y-12}" fill="#4B5260"/>'

@@ -19,8 +19,8 @@ def bp(up):
     else: j['eF'], j['hF'] = (sh[0] - 12, sh[1] + 22), (sh[0] - 10, sh[1] - 12)
     return j
 b1, b2 = bp(False), bp(True)
-F['dbbench'] = [('Dumbbells over the chest, elbows below', A + bench(70, 250, 146) + S(b1, ('armF',)) + db(b1['hF'][0], b1['hF'][1] - 4)),
-                ('Press up over the shoulders', A + bench(70, 250, 146) + S(b2, ('armF',)) + db(b2['hF'][0], b2['hF'][1] - 4) + arrow('M280 120 L280 64'))]
+F['dbbench'] = [('Dumbbells over the chest, elbows below', A + bench(70, 250, 146) + S(b1, ('armF',)) + dbe(b1['hF'][0], b1['hF'][1] - 4)),
+                ('Press up over the shoulders', A + bench(70, 250, 146) + S(b2, ('armF',)) + dbe(b2['hF'][0], b2['hF'][1] - 4) + arrow('M280 120 L280 64'))]
 
 # 2 Dips — parallel bars
 def dip(low):
@@ -36,9 +36,9 @@ F['dips'] = [('Arms straight, slight forward lean', A + bars + S(d1, ('armF', 'a
 
 # 3 Lateral raise — front view
 s, j = FP(170, 124, aL=(8, 6), aR=(8, 6), work=('armL', 'armR'))
-l1 = A + s + db(j['hL'][0], j['hL'][1] + 4) + db(j['hR'][0], j['hR'][1] + 4)
+l1 = A + s + dbe(j['hL'][0], j['hL'][1] + 4) + dbe(j['hR'][0], j['hR'][1] + 4)
 s, j = FP(170, 124, aL=(86, 88), aR=(86, 88), work=('armL', 'armR'))
-l2 = A + s + db(j['hL'][0] + 4, j['hL'][1]) + db(j['hR'][0] - 4, j['hR'][1]) + arrow('M262 150 Q290 120 288 70')
+l2 = A + s + dbe(j['hL'][0] + 4, j['hL'][1]) + dbe(j['hR'][0] - 4, j['hR'][1]) + arrow('M262 150 Q290 120 288 70')
 F['latraise'] = [('Dumbbells at the sides, soft elbows', l1), ('Raise to shoulder height, lead with the elbows', l2)]
 
 # 4 Cable external rotation — front view, right arm works, cable from the athlete's left
@@ -70,8 +70,8 @@ def calf(up):
     j['tF'] = (a[0] + 18, 202) if not up else (a[0] + 14, 202)
     return j
 k1, k2 = calf(False), calf(True)
-F['slcalf'] = [('Ball of the foot on the step, heel low', A + step(176, 236, 204) + post(262) + S(k1, ('legF',)) + db(k1['hF'][0], k1['hF'][1] + 6, False)),
-               ('Rise as high as possible, pause 1 s', A + step(176, 236, 204) + post(262) + S(k2, ('legF',)) + db(k2['hF'][0], k2['hF'][1] + 6, False) + arrow('M120 170 L120 140'))]
+F['slcalf'] = [('Ball of the foot on the step, heel low', A + step(176, 236, 204) + post(262) + S(k1, ('legF',)) + db(k1['hF'][0], k1['hF'][1] + 4)),
+               ('Rise as high as possible, pause 1 s', A + step(176, 236, 204) + post(262) + S(k2, ('legF',)) + db(k2['hF'][0], k2['hF'][1] + 4) + arrow('M120 170 L120 140'))]
 
 # 7 Single-leg glute bridge — lying, head left
 def slb(up):

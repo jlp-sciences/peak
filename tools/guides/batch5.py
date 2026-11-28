@@ -11,10 +11,10 @@ def hinge(hip, t, hand, eb=(0, 1)):
 
 # Shrug — front view
 s, j = FP(170, 124, aL=(6, 4), aR=(6, 4))
-sh1 = A + s + db(j['hL'][0], j['hL'][1] + 6, False) + db(j['hR'][0], j['hR'][1] + 6, False)
+sh1 = A + s + dbe(j['hL'][0], j['hL'][1] + 6) + dbe(j['hR'][0], j['hR'][1] + 6)
 s, j = FP(170, 124, aL=(6, 4), aR=(6, 4), work=('armL', 'armR'))
 s = s.replace(f'{j["shL"][0]},{j["shL"][1]}', f'{j["shL"][0]},{j["shL"][1]-10}').replace(f'{j["shR"][0]},{j["shR"][1]}', f'{j["shR"][0]},{j["shR"][1]-10}')
-sh2 = A + s + db(j['hL'][0], j['hL'][1] - 4, False) + db(j['hR'][0], j['hR'][1] - 4, False) + arrow('M262 120 L262 80')
+sh2 = A + s + dbe(j['hL'][0], j['hL'][1] - 4) + dbe(j['hR'][0], j['hR'][1] - 4) + arrow('M262 120 L262 80')
 F['shrug'] = [('Stand tall, heavy dumbbells at the sides', sh1), ('Shoulders straight up to the ears, hold', sh2)]
 
 # Barbell row
@@ -89,7 +89,7 @@ def prc(up):
     j['eF'] = (190, 128); j['hF'] = (236, 152) if not up else (186, 88); return j
 e1, e2 = prc(False), prc(True)
 ppad = '<path d="M150 104 L204 136 L200 148 L146 116 Z" fill="#4B5260"/><rect x="170" y="140" width="8" height="74" fill="#4B5260"/>' + seat(96, 150, 156)
-F['preacher'] = [('Back of the arm on the pad, arm almost straight', A + ppad + S(e1, ('armF',)) + db(*e1['hF'])), ('Curl up, slow on the way down', A + ppad + S(e2, ('armF',)) + db(*e2['hF']) + arrow('M252 140 Q252 96 210 80'))]
+F['preacher'] = [('Back of the arm on the pad, arm almost straight', A + ppad + S(e1, ('armF',)) + dbe(*e1['hF'])), ('Curl up, slow on the way down', A + ppad + S(e2, ('armF',)) + dbe(*e2['hF']) + arrow('M252 140 Q252 96 210 80'))]
 
 # Incline DB curl
 def icl(up):
@@ -97,7 +97,7 @@ def icl(up):
     j['eF'] = (128, 116); j['hF'] = (128, 150) if not up else (150, 92); return j
 i1, i2 = icl(False), icl(True)
 ibench = '<path d="M96 60 L150 160 L164 154 L112 54 Z" fill="#4B5260"/><rect x="140" y="160" width="60" height="10" rx="3" fill="#4B5260"/><rect x="160" y="170" width="8" height="44" fill="#4B5260"/>'
-F['inclinecurl'] = [('Lie back at 45°, arms hanging down', A + ibench + S(i1, ('armF',)) + db(*i1['hF'])), ('Curl up, elbows stay pointing down', A + ibench + S(i2, ('armF',)) + db(*i2['hF']) + arrow('M196 150 Q210 110 176 86'))]
+F['inclinecurl'] = [('Lie back at 45°, arms hanging down', A + ibench + S(i1, ('armF',)) + dbe(*i1['hF'])), ('Curl up, elbows stay pointing down', A + ibench + S(i2, ('armF',)) + dbe(*i2['hF']) + arrow('M196 150 Q210 110 176 86'))]
 
 # Wrist curls — forearms on the thighs
 def wc(up, rev):
@@ -105,7 +105,7 @@ def wc(up, rev):
     j['eF'] = (150, 150); j['hF'] = (186, 156); return j
 def wscene(up, rev):
     j = wc(up, rev); h = j['hF']; dy = -14 if up else 12
-    return A + seat(96, 150, 156) + S(j, ('armF',)) + f'<line x1="{h[0]}" y1="{h[1]}" x2="{h[0]+14}" y2="{h[1]+dy}" stroke="{L}" stroke-width="7" stroke-linecap="round"/>' + db(h[0] + 18, h[1] + dy, False)
+    return A + seat(96, 150, 156) + S(j, ('armF',)) + f'<line x1="{h[0]}" y1="{h[1]}" x2="{h[0]+14}" y2="{h[1]+dy}" stroke="{L}" stroke-width="7" stroke-linecap="round"/>' + dbe(h[0] + 18, h[1] + dy)
 F['wristcurl'] = [('Forearms on the thighs, palms up', wscene(False, False)), ('Curl the wrists up', wscene(True, False) + arrow('M240 170 L240 130'))]
 F['revwrist'] = [('Forearms on the thighs, palms down', wscene(False, True)), ('Lift the backs of the hands', wscene(True, True) + arrow('M240 170 L240 130'))]
 

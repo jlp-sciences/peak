@@ -30,8 +30,8 @@ F['pullups'] = [('Dead hang, hands shoulder-width', ARROW + bar(hang['hF'][1] + 
 
 def zp(up): return P(hip=(118, 196), torso=0, lf=(90, 90), lb=(90, 90), af=((178, 180) if up else (20, 165)), ab=(10, 40), footF='perp', footB='perp')
 z1, z2 = zp(False), zp(True)
-F['zpress'] = [('Sit tall, legs long, DB at the shoulder', A + S(z1, ('armF',)) + db(z1['hF'][0], z1['hF'][1] - 4)),
-               ('Press straight overhead', A + S(z2, ('armF',)) + db(z2['hF'][0], z2['hF'][1] - 4) + arrow('M190 110 L190 50'))]
+F['zpress'] = [('Sit tall, legs long, DB at the shoulder', A + S(z1, ('armF',)) + dbe(z1['hF'][0], z1['hF'][1] - 4)),
+               ('Press straight overhead', A + S(z2, ('armF',)) + dbe(z2['hF'][0], z2['hF'][1] - 4) + arrow('M190 110 L190 50'))]
 
 def hk(af, ab=(10, 30), x=140, torso=0): return P(hip=(x, 152), torso=torso, lf=(80, -2), lb=(-8, -90), af=af, ab=ab, footB='back')
 col = column(282, 26)
@@ -40,8 +40,8 @@ F['latpull'] = [('Half-kneel, reach up to the cable', A + col + cable((282, 26),
                 ('Pull the elbow to the ribs', A + col + cable((282, 26), p2['hF']) + S(p2, ('armF',)) + handle(p2['hF']) + arrow('M232 50 L232 100'))]
 
 c1 = stand(af=(4, 2)); c2 = stand(af=(4, 130))
-F['curl'] = [('Arm long, palm forward', A + S(c1, ('armF',)) + db(c1['hF'][0], c1['hF'][1] + 2)),
-             ('Curl up, elbow stays still', A + S(c2, ('armF',)) + db(c2['hF'][0] + 2, c2['hF'][1]) + arrow('M236 140 Q244 100 220 86'))]
+F['curl'] = [('Arm long, palm forward', A + S(c1, ('armF',)) + dbe(c1['hF'][0], c1['hF'][1] + 2)),
+             ('Curl up, elbow stays still', A + S(c2, ('armF',)) + dbe(c2['hF'][0] + 2, c2['hF'][1]) + arrow('M236 140 Q244 100 220 86'))]
 
 fp1 = P(x=150, lf=(12, -8), lb=(-16, 6), torso=-4, af=(88, 90), ab=(86, 88))
 fp2 = P(x=150, lf=(12, -8), lb=(-16, 6), torso=-4, af=(-80, 150), ab=(-80, 150))
@@ -77,8 +77,8 @@ F['deadlift'] = [('Bar over mid-foot, flat back', A + S(d1, ('legF', 'legB')) + 
 
 r1 = P(x=170, lf=(4, -4), lb=(-10, -40), af=(4, 0), ab=(4, 0), footB='perp')
 r2 = P(x=170, lf=(10, -4), lb=(-80, -80), torso=80, af=(0, 0), ab=(0, 0), footB='perp')
-F['slrdl'] = [('Balance on one leg, DB in hand', A + S(r1, ('legF',)) + db(r1['hF'][0], r1['hF'][1] + 4)),
-              ('Hinge, back leg long', A + S(r2, ('legF',)) + db(r2['hF'][0], r2['hF'][1] + 4) + arrow('M120 60 L70 60'))]
+F['slrdl'] = [('Balance on one leg, DB in hand', A + S(r1, ('legF',)) + dbe(r1['hF'][0], r1['hF'][1] + 4)),
+              ('Hinge, back leg long', A + S(r2, ('legF',)) + dbe(r2['hF'][0], r2['hF'][1] + 4) + arrow('M120 60 L70 60'))]
 
 w1 = P(x=176, lf=(24, -14), lb=(-26, 10), torso=12, af=(70, 80), ab=(10, 30))
 w2 = P(x=176, lf=(24, -14), lb=(-26, 10), torso=8, af=(-60, 70), ab=(10, 30))
@@ -163,8 +163,8 @@ F['splitsquat'] = [('Split stance, DBs at the sides', A + S(sq1, ('legF',)) + db
                    ('Drop straight down', A + S(sq2, ('legF',)) + db(sq2['hF'][0], sq2['hF'][1] + 4) + arrow('M286 70 L286 120', True))]
 
 dr1 = stand(af=(2, 0), ab=(2, 0)); dr2 = P(x=176, lf=(18, -4), lb=(18, -4), torso=75, af=(0, 0), ab=(0, 0))
-F['dbrdl'] = [('Stand tall, DBs at the thighs', A + S(dr1, ('legF',)) + db(dr1['hF'][0], dr1['hF'][1] + 4)),
-              ('Hips back, DBs slide down the legs', A + S(dr2, ('legF',)) + db(dr2['hF'][0], dr2['hF'][1] + 4) + arrow('M130 70 L86 70'))]
+F['dbrdl'] = [('Stand tall, DBs at the thighs', A + S(dr1, ('legF',)) + dbe(dr1['hF'][0], dr1['hF'][1] + 4)),
+              ('Hips back, DBs slide down the legs', A + S(dr2, ('legF',)) + dbe(dr2['hF'][0], dr2['hF'][1] + 4) + arrow('M130 70 L86 70'))]
 
 tb1 = P(x=176, lf=(90, -25), lb=(90, -25), torso=50, af=(0, 0), ab=(0, 0))
 tb2 = stand(x=176, af=(0, 0), ab=(0, 0))
@@ -172,9 +172,9 @@ hx = lambda h: f'<rect x="{h[0]-34}" y="{h[1]-3}" width="68" height="6" rx="3" f
 F['trapbar'] = [('Stand inside, grip the handles', A + hx(tb1['hF']) + S(tb1, ('legF',))), ('Push the floor away, stand tall', A + hx(tb2['hF']) + S(tb2, ('legF',)) + arrow('M276 180 L276 120'))]
 
 s, j = FP(170, 114, lL=(4, -4), lR=(4, -4), aL=(10, 0), aR=(10, 0), work=('armL', 'armR'))
-f1 = A + s + db(j['hL'][0], j['hL'][1] + 8) + db(j['hR'][0], j['hR'][1] + 8)
+f1 = A + s + dbe(j['hL'][0], j['hL'][1] + 8) + dbe(j['hR'][0], j['hR'][1] + 8)
 s2, j2 = FP(170, 112, lL=(4, -4), lR=(0, -20), aL=(10, 0), aR=(10, 0), work=('armL', 'armR'))
-F['farmer'] = [('Heavy DB in each hand', f1), ('Walk tall, short quick steps', A + s2 + db(j2['hL'][0], j2['hL'][1] + 8) + db(j2['hR'][0], j2['hR'][1] + 8) + arrow('M250 200 L306 200'))]
+F['farmer'] = [('Heavy DB in each hand', f1), ('Walk tall, short quick steps', A + s2 + dbe(j2['hL'][0], j2['hL'][1] + 8) + dbe(j2['hR'][0], j2['hR'][1] + 8) + arrow('M250 200 L306 200'))]
 
 jr1 = P(hip=(170, 112), lf=(4, -10), lb=(0, -8), af=(14, 60), ab=(14, 60), footF='tip', footB='tip')
 jr2 = P(hip=(170, 100), lf=(6, -14), lb=(2, -10), af=(14, 60), ab=(14, 60), footF='tip', footB='tip')
@@ -221,12 +221,12 @@ def chestrow(up):
 F['chestrow'] = [('Chest on an incline bench, arm long', chestrow(False)), ('Row the elbow past the ribs', chestrow(True) + arrow('M262 200 L262 150'))]
 
 kp1 = hk((15, 170)); kp2 = hk((178, 180))
-F['kneelpress'] = [('Half-kneel, DB at the shoulder', A + S(kp1, ('armF',)) + db(kp1['hF'][0], kp1['hF'][1] - 4)),
-                   ('Press up, ribs down', A + S(kp2, ('armF',)) + db(kp2['hF'][0], kp2['hF'][1] - 4) + arrow('M232 100 L232 40'))]
+F['kneelpress'] = [('Half-kneel, DB at the shoulder', A + S(kp1, ('armF',)) + dbe(kp1['hF'][0], kp1['hF'][1] - 4)),
+                   ('Press up, ribs down', A + S(kp2, ('armF',)) + dbe(kp2['hF'][0], kp2['hF'][1] - 4) + arrow('M232 100 L232 40'))]
 
 hm1 = stand(af=(4, 2)); hm2 = stand(af=(4, 130))
-F['hammer'] = [('Thumb up, arm long', A + S(hm1, ('armF',)) + db(hm1['hF'][0], hm1['hF'][1], False)),
-               ('Curl up, thumb stays up', A + S(hm2, ('armF',)) + db(hm2['hF'][0] + 2, hm2['hF'][1] - 4, False) + arrow('M236 140 Q244 100 220 86'))]
+F['hammer'] = [('Thumb up, arm long', A + S(hm1, ('armF',)) + db(hm1['hF'][0], hm1['hF'][1] + 2)),
+               ('Curl up, thumb stays up', A + S(hm2, ('armF',)) + dbr(hm2['hF'][0] + 2, hm2['hF'][1] - 4, __import__('math').degrees(__import__('math').atan2(hm2['hF'][1] - hm2['eF'][1], hm2['hF'][0] - hm2['eF'][0])) + 90) + arrow('M236 140 Q244 100 220 86'))]
 
 def bp(wide):
     cx, cy = 170, 140

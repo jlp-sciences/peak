@@ -80,8 +80,8 @@ w1 = P(x=176, lf=(4, -2), lb=(-4, 2), af=(2, 0), ab=(-2, 0))
 w2 = body((156, 150), 4, (226, 206), (96, 204), kb=(1, 0.2), sB='tip')
 w2['kB'], w2['aB'] = ik((156, 150), (96, 202), TH, SH, (0, 1)); w2['tB'] = (82, 210)
 w2['eF'], w2['hF'] = ik(w2['sh'], (w2['sh'][0] + 4, w2['sh'][1] + 66), UA, FA, (0, 1))
-F['walklunge'] = [('Stand tall, dumbbells at the sides', A + S(w1) + db(w1['hF'][0], w1['hF'][1] + 6, False)),
-                  ('Step forward, back knee near the floor', A + S(w2, ('legF',)) + db(w2['hF'][0], w2['hF'][1] + 6, False) + arrow('M190 120 L250 120'))]
+F['walklunge'] = [('Stand tall, dumbbells at the sides', A + S(w1) + db(w1['hF'][0], w1['hF'][1] + 4)),
+                  ('Step forward, back knee near the floor', A + S(w2, ('legF',)) + db(w2['hF'][0], w2['hF'][1] + 4) + arrow('M190 120 L250 120'))]
 
 # 8 Step-up
 def su(up):
@@ -90,8 +90,8 @@ def su(up):
         j = body((150, 126), 6, (214, 180), (140, 206), kb=(1, -0.3)); j['eF'], j['hF'] = ik(j['sh'], (j['sh'][0] + 4, j['sh'][1] + 66), UA, FA, (0, 1))
     return j
 u1, u2 = su(False), su(True)
-F['stepup'] = [('One foot on the box', A + scaled(box(186, 290, 186) + S(u1, ('legF',)) + db(u1['hF'][0], u1['hF'][1] + 6, False), 0.85)),
-               ('Drive through the top foot to stand on the box', A + scaled(box(186, 290, 186) + S(u2, ('legF',)) + db(u2['hF'][0], u2['hF'][1] + 6, False), 0.85) + arrow('M120 140 L120 90'))]
+F['stepup'] = [('One foot on the box', A + scaled(box(186, 290, 186) + S(u1, ('legF',)) + db(u1['hF'][0], u1['hF'][1] + 4), 0.85)),
+               ('Drive through the top foot to stand on the box', A + scaled(box(186, 290, 186) + S(u2, ('legF',)) + db(u2['hF'][0], u2['hF'][1] + 4), 0.85) + arrow('M120 140 L120 90'))]
 
 # 9 Nordic curl — kneeling, ankles held
 def nord(lean):

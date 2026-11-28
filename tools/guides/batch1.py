@@ -41,7 +41,7 @@ F['squat']=[('Stand tall, bar on upper back',ARROW+plate(162,50)+ground+side(up)
 # 6 Kickstand RDL — side view, left (near) leg works
 k1=dict(head=(180,28),sh=(180,48),hip=(176,114),kF=(180,162),aF=(182,206),tF=(202,210),kB=(160,160),aB=(146,198),tB=(156,210),eF=(184,82),hF=(182,116),eB=(178,82),hB=(176,116))
 k2=dict(head=(222,74),sh=(204,86),hip=(148,112),kF=(176,160),aF=(182,206),tF=(202,210),kB=(136,160),aB=(122,198),tB=(132,210),eF=(206,118),hF=(204,152),eB=(200,118),hB=(198,152))
-F['kickstand']=[('Stand, back foot as a kickstand',ARROW+ground+side(k1,('legF',))+db(182,122)),('Hips back, flat back',ARROW+ground+side(k2,('legF',))+db(204,158)+arrow('M150 82 L108 82'))]
+F['kickstand']=[('Stand, back foot as a kickstand',ARROW+ground+side(k1,('legF',))+dbe(182,124)),('Hips back, flat back',ARROW+ground+side(k2,('legF',))+dbe(204,160)+arrow('M150 82 L108 82'))]
 
 # 7 Lateral lunge (goblet) — front view, sit into the left hip
 l1=fpose(170,top=34,hip=118); l1.update(kL=(194,164),aL=(206,208),fL=(222,210),kR=(146,164),aR=(134,208),fR=(118,210),eL=(184,86),hL=(174,74),eR=(156,86),hR=(166,74))
@@ -52,7 +52,7 @@ F['latlunge']=[('Feet wide, DB at chest',ARROW+ground+front(l1)+db(170,72,False)
 c1=fpose(170,top=32,hip=118); c1.update(kL=(180,164),aL=(180,208),fL=(196,210),kR=(160,164),aR=(160,208),fR=(144,210),eL=(198,86),hL=(198,122),eR=(142,86),hR=(140,116))
 c2=dict(c1); c2.update(kR=(156,154),aR=(160,192),fR=(144,196))
 line='<line x1="170" y1="10" x2="170" y2="214" stroke="#6B7383" stroke-width="2" stroke-dasharray="5 6"/>'
-F['suitcase']=[('Heavy DB in one hand',ARROW+ground+front(c1,('armL',))+db(198,130,True)),('Walk tall, no leaning',ARROW+ground+line+front(c2,('armL',))+db(198,130,True)+txt(264,190,'30 m',W,size=14))]
+F['suitcase']=[('Heavy DB in one hand',ARROW+ground+front(c1,('armL',))+dbe(198,132)),('Walk tall, no leaning',ARROW+ground+line+front(c2,('armL',))+dbe(198,132)+txt(264,190,'30 m',W,size=14))]
 
 # 9 Side plank — front view, on the left forearm
 p1=dict(head=(70,148),sh=(92,164),hip=(186,198),kF=(240,204),aF=(292,206),tF=(304,198),eF=(98,206),hF=(132,206),eB=(120,186),hB=(150,196))

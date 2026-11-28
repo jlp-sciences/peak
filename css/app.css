@@ -600,3 +600,5 @@ button.why-card { width: 100%; text-align: left; font: inherit; color: inherit; 
 .re-chip button { width: 28px; height: 28px; border-radius: 50%; border: 0; background: var(--card2); color: var(--text); }
 .seg-ctl.dbm { margin: 4px 0 12px; }
 .sess-chip.skip { opacity: .45; text-decoration: line-through; }
+/* no zoom: no double-tap zoom, no pinch on iOS (see app.js) */
+html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
