@@ -1,7 +1,7 @@
 /* Peak — app logic (vanilla JS, no build step). */
 'use strict';
 
-const APP_VERSION = '1.15.1';
+const APP_VERSION = '1.15.2';
 const STORE_KEY = 'peak.v1';
 
 /* ---------- helpers ---------- */
@@ -245,10 +245,23 @@ const dbmOf = (ex) => ex.dbm || (D.settings && D.settings.dbm) || 'total';
 const dbEach = (ex) => isPair(ex) && dbmOf(ex) === 'each';
 const dispW = (ex, w) => (dbEach(ex) ? Math.round((w || 0) * 5) / 10 : w); // shown value (per dumbbell when chosen)
 const wTxt = (ex, w) => (dbEach(ex) ? '2 × ' + fmtW(Math.round((w || 0) * 5) / 10) + ' kg' : fmtW(w) + ' kg');
+/* second colour of a ring gradient: the category colour, turned ~40° and a little brighter */
+function gradPair(col) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(col || ''); if (!m) return [col, col];
+  const n = parseInt(m[1], 16); let r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b); let h = 0, s2 = 0; const l = (mx + mn) / 2;
+  if (mx !== mn) { const d = mx - mn; s2 = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h /= 6; }
+  const h2 = (h + 65 / 360) % 1, l2 = Math.min(0.78, l + 0.12); if (s2 < 0.15) s2 = 0.35;
+  const q = l2 < 0.5 ? l2 * (1 + s2) : l2 + s2 - l2 * s2, p2 = 2 * l2 - q;
+  const f = (t) => { t = (t + 1) % 1; return t < 1 / 6 ? p2 + (q - p2) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p2 + (q - p2) * (2 / 3 - t) * 6 : p2; };
+  const hx = (v) => Math.round(v * 255).toString(16).padStart(2, '0');
+  return [col, '#' + hx(f(h2 + 1 / 3)) + hx(f(h2)) + hx(f(h2 - 1 / 3))];
+}
 function ringHTML(c, col, d) {
   const R = 9.5, C = 2 * Math.PI * R, f = c.total ? c.n / c.total : 0;
-  return `<span class="ring${d ? ' full' : ''}" aria-label="${c.n} of ${c.total} sets"><svg viewBox="0 0 26 26" width="26" height="26"><circle cx="13" cy="13" r="${R}" fill="none" stroke="var(--line2)" stroke-width="2.5"/>`
-    + (f > 0 ? `<circle cx="13" cy="13" r="${R}" fill="${d ? col : 'none'}" stroke="${col}" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="${(f * C).toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 13 13)"/>` : '')
+  const [a, b] = gradPair(col); const gid = 'rg' + String(col).replace(/[^0-9a-z]/gi, '');
+  return `<span class="ring${d ? ' full' : ''}" aria-label="${c.n} of ${c.total} sets"><svg viewBox="0 0 26 26" width="26" height="26"><defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="22.5" y1="13" x2="3.5" y2="13"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><circle cx="13" cy="13" r="${R}" fill="none" stroke="var(--line2)" stroke-width="2.5"/>`
+    + (f > 0 ? `<circle cx="13" cy="13" r="${R}" fill="${d ? `url(#${gid})` : 'none'}" stroke="url(#${gid})" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="${(f * C).toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 13 13)"/>` : '')
     + (d ? '<path d="M8.5 13.4l3 3 6-6.2" fill="none" stroke="#0E1014" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' : '') + '</svg></span>';
 }
 function itemDone(w, item) { const rows = ensureRows(w, item); return rows.length > 0 && rows.every((r) => r.done); }

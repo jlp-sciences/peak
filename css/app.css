@@ -679,3 +679,7 @@ html[data-mode="light"] .livebar { background: #FFFFFF; box-shadow: 0 6px 20px r
 }
 /* progress rings (session list, live bar): no calendar outline, svg centred */
 .ex-row .ring, .livebar .ring { border: 0; border-radius: 0; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; vertical-align: middle; }
+/* gradient strokes on the big rings */
+.g-ring .val { stroke: url(#pk-go); }
+.g-ring.met .val { stroke: url(#pk-met); }
+.sum-ring .val { stroke: url(#pk-go); }

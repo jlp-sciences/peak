@@ -33,3 +33,17 @@ setInterval(() => {
   const w = active(); const m = document.getElementById('lb-min');
   if (w && m) m.textContent = Math.max(0, Math.floor((Date.now() - (w.start || Date.now())) / 60000)) + ' min';
 }, 500);
+
+/* shared gradients for the big progress rings (goals, session summary, timed sets) */
+(function addGrads() {
+  if (document.getElementById('pk-grads')) return;
+  const d = document.createElement('div'); d.id = 'pk-grads'; d.setAttribute('aria-hidden', 'true');
+  d.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+  d.innerHTML = `<svg width="0" height="0"><defs>
+    <linearGradient id="pk-go" x1="1" y1="0.5" x2="0" y2="0.5"><stop offset="0" stop-color="#5EA2FF"/><stop offset="1" stop-color="#4ADE80"/></linearGradient>
+    <linearGradient id="pk-met" x1="1" y1="0.5" x2="0" y2="0.5"><stop offset="0" stop-color="#4ADE80"/><stop offset="1" stop-color="#F2C14E"/></linearGradient>
+    <linearGradient id="pk-L" x1="1" y1="0.5" x2="0" y2="0.5"><stop offset="0" stop-color="#5EA2FF"/><stop offset="1" stop-color="#7FD7FF"/></linearGradient>
+    <linearGradient id="pk-R" x1="1" y1="0.5" x2="0" y2="0.5"><stop offset="0" stop-color="#FF9E4A"/><stop offset="1" stop-color="#FF6B8A"/></linearGradient>
+  </defs></svg>`;
+  (document.body || document.documentElement).appendChild(d);
+})();

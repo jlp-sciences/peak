@@ -78,7 +78,7 @@ function holdDraw() {
   const label = HOLD.phase === 'prep' ? 'Get ready' : HOLD.phase === 'switch' ? 'Switch side' : 'Hold';
   const side = row && row.side ? (row.side === 'L' ? 'Left side' : 'Right side') : '';
   const big = HOLD.phase === 'work' ? fmtClock(Math.ceil(left)) : String(Math.ceil(left) || 1);
-  const col = HOLD.phase === 'work' ? (row && row.side === 'R' ? 'var(--R)' : 'var(--L)') : 'var(--muted)';
+  const col = HOLD.phase === 'work' ? (row && row.side === 'R' ? 'url(#pk-R)' : row && row.side === 'L' ? 'url(#pk-L)' : 'url(#pk-go)') : 'var(--muted)';
   el.dataset.phase = HOLD.phase;
   el.innerHTML = `<div class="hold-in">
     <div class="hold-ex">${ex ? esc(ex.name) : ''}</div>
