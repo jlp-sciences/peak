@@ -1,0 +1,35 @@
+/* Peak — "session in progress" bar above the bottom nav: current exercise, set, rest timer, overall progress. Tap → back to the session. */
+function liveBarHTML() {
+  const w = active(); if (!w || UI.view === 'session' || UI.view === 'planedit') return '';
+  const item = w.items[w.cur]; const sp = sessionPct(w);
+  let ring = '', name = esc(w.name || 'Session'), sub = '';
+  if (item) {
+    const ex = D.exercises[item.exId];
+    const rows = ensureRows(w, item); const row = selectedRow(w, item);
+    const same = rows.filter((r) => r.side === (row ? row.side : null));
+    const n = row ? same.indexOf(row) + 1 : 0;
+    ring = ringHTML(itemCounts(w, item), CATS[ex.cat], itemDone(w, item));
+    name = esc(ex.name);
+    sub = itemDone(w, item) ? 'All sets done' : `Set ${n} of ${same.length}${row && row.side ? ' · ' + row.side : ''}`;
+  }
+  const mins = Math.max(0, Math.floor((Date.now() - (w.start || Date.now())) / 60000));
+  return `<button class="livebar" data-act="go" data-v="session" aria-label="Back to the session">
+    ${ring || `<span class="ring"></span>`}
+    <span class="lb-txt"><b>${name}</b><small>${sub ? sub + ' · ' : ''}<span id="lb-min">${mins} min</span></small></span>
+    <span class="lb-rest" id="lb-rest" ${REST.end ? '' : 'hidden'}><em>REST</em><strong id="lb-rest-t">${REST.end ? fmtClock(Math.max(0, (REST.end - Date.now()) / 1000)) : ''}</strong></span>
+    <span class="lb-chev">${svg('chev', 18, 2)}</span>
+    <i class="lb-prog" style="width:${sp.pct}%"></i>
+  </button>`;
+}
+/* keep the rest time and the minutes live without re-drawing the screen */
+setInterval(() => {
+  const bar = document.querySelector('.livebar'); if (!bar) return;
+  const r = document.getElementById('lb-rest'), t = document.getElementById('lb-rest-t');
+  if (r) {
+    const left = REST.end ? (REST.end - Date.now()) / 1000 : 0;
+    r.hidden = !(left > 0); if (t && left > 0) t.textContent = fmtClock(left);
+    bar.classList.toggle('ending', left > 0 && left <= 10);
+  }
+  const w = active(); const m = document.getElementById('lb-min');
+  if (w && m) m.textContent = Math.max(0, Math.floor((Date.now() - (w.start || Date.now())) / 60000)) + ' min';
+}, 500);

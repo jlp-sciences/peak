@@ -1,7 +1,7 @@
 /* Peak — app logic (vanilla JS, no build step). */
 'use strict';
 
-const APP_VERSION = '1.14.0';
+const APP_VERSION = '1.15.0';
 const STORE_KEY = 'peak.v1';
 
 /* ---------- helpers ---------- */
@@ -739,6 +739,9 @@ function render() {
   app.className = 'app view-' + UI.view;
   $('#main').innerHTML = (views[UI.view] || viewToday)();
   $('#navwrap').innerHTML = (UI.view === 'session' || UI.view === 'planedit') ? '' : navHTML();
+  const live = typeof liveBarHTML === 'function' ? liveBarHTML() : '';
+  if (live) $('#navwrap').insertAdjacentHTML('beforeend', live);
+  app.classList.toggle('has-live', !!live);
   if (typeof afterRender === 'function') afterRender();
   // keep the sheet where it was scrolled when it is re-drawn (a tap, the rest timer, a sync…)
   const oldSheet = $('#sheetwrap .sheet'); const keepY = oldSheet && RENDER.sheet === UI.sheet ? oldSheet.scrollTop : 0;
