@@ -25,13 +25,31 @@ function holdBtn(w, item, ex, row) {
 function holdStart() {
   const w = active(); const item = w && w.items[w.cur]; if (!item) return;
   const row = selectedRow(w, item); if (!row || row.done) return;
-  unlockAudio(); stopRest();
+  unlockAudio(); stopRest(); save(); // rows kept, so a reload finds the same set
   Object.assign(HOLD, { on: true, item, rowId: row.id, lastSec: null });
   holdPhase('prep', PREP);
   clearInterval(HOLD.iv); HOLD.iv = setInterval(holdTick, 100);
 }
+const HOLD_KEY = 'peak.hold.v1';
+function holdSave() {
+  try {
+    const w = active();
+    if (HOLD.on && w) localStorage.setItem(HOLD_KEY, JSON.stringify({ wid: w.id, idx: w.items.indexOf(HOLD.item), rowId: HOLD.rowId, phase: HOLD.phase, end: HOLD.end, len: HOLD.len, t0: HOLD.t0 }));
+    else localStorage.removeItem(HOLD_KEY);
+  } catch (e) { /* ignore */ }
+}
+/* after a reload: pick the countdown up where it was (transitions that happened meanwhile are caught up by holdTick) */
+function restoreHold() {
+  try {
+    const h = JSON.parse(localStorage.getItem(HOLD_KEY) || 'null'); const w = active();
+    if (!h || !w || h.wid !== w.id || !w.items[h.idx]) { localStorage.removeItem(HOLD_KEY); return; }
+    Object.assign(HOLD, { on: true, item: w.items[h.idx], rowId: h.rowId, phase: h.phase, end: h.end, len: h.len, t0: h.t0, lastSec: null });
+    const row = holdRow(); if (!row || row.done) { holdStop(true); return; }
+    clearInterval(HOLD.iv); HOLD.iv = setInterval(holdTick, 100); holdDraw();
+  } catch (e) { /* ignore */ }
+}
 function holdPhase(phase, sec) {
-  HOLD.phase = phase; HOLD.len = sec; HOLD.end = Date.now() + sec * 1000; HOLD.t0 = Date.now(); HOLD.lastSec = null;
+  HOLD.phase = phase; HOLD.len = sec; HOLD.end = Date.now() + sec * 1000; HOLD.t0 = Date.now(); HOLD.lastSec = null; holdSave();
   if (phase === 'work') { tone(1175, 0.35, 1); buzz(150); }
   holdDraw();
 }
@@ -62,7 +80,7 @@ function holdFinish(held) {
   holdStop(true);
 }
 function holdStop(quiet) {
-  clearInterval(HOLD.iv); HOLD.iv = null; HOLD.on = false; HOLD.phase = null;
+  clearInterval(HOLD.iv); HOLD.iv = null; HOLD.on = false; HOLD.phase = null; holdSave();
   const el = document.getElementById('hold'); if (el) el.remove();
   if (!quiet) render();
 }

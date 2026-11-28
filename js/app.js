@@ -1,7 +1,7 @@
 /* Peak — app logic (vanilla JS, no build step). */
 'use strict';
 
-const APP_VERSION = '1.15.3';
+const APP_VERSION = '1.15.4';
 const STORE_KEY = 'peak.v1';
 
 /* ---------- helpers ---------- */
@@ -393,8 +393,22 @@ function startRest(sec, label, exId) {
   const db = $('#rest-default'); if (db) db.hidden = true;
   clearInterval(REST.iv); REST.iv = setInterval(tickRest, 250); tickRest();
 }
-function stopRest() { clearInterval(REST.iv); REST.iv = null; REST.end = 0; const el = $('#rest'); if (el) el.hidden = true; }
+function stopRest() { clearInterval(REST.iv); REST.iv = null; REST.end = 0; persistRest(); const el = $('#rest'); if (el) el.hidden = true; }
+/* the rest timer survives a reload: its end time is kept on the phone */
+const REST_KEY = 'peak.rest.v1'; let restSaved = 0;
+function persistRest() {
+  if (REST.end === restSaved) return; restSaved = REST.end;
+  try { if (REST.end) localStorage.setItem(REST_KEY, JSON.stringify({ end: REST.end, total: REST.total, label: REST.label, exId: REST.exId, base: REST.base })); else localStorage.removeItem(REST_KEY); } catch (e) { /* ignore */ }
+}
+function restoreRest() {
+  try {
+    const r = JSON.parse(localStorage.getItem(REST_KEY) || 'null');
+    if (r && r.end > Date.now() && active()) { Object.assign(REST, r); clearInterval(REST.iv); REST.iv = setInterval(tickRest, 250); tickRest(); }
+    else localStorage.removeItem(REST_KEY);
+  } catch (e) { /* ignore */ }
+}
 function tickRest() {
+  persistRest();
   const el = $('#rest'); if (!el) return;
   if (!REST.end) { el.hidden = true; return; }
   const left = (REST.end - Date.now()) / 1000;
@@ -901,6 +915,7 @@ function boot() {
   restoreView();
   if (active() && UI.view === 'today') UI.view = 'session';
   render();
+  restoreRest(); if (typeof restoreHold === 'function') restoreHold();
   window.addEventListener('pagehide', saveView); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveView(); });
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|claudeusercontent/.test(location.host)) {
     navigator.serviceWorker.register('sw.js').catch(() => { /* offline cache unavailable */ });
