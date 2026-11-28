@@ -91,7 +91,8 @@ function guideHTML(exId) {
   const row = (k, v, cls) => `<div class="g-row"><span class="eyebrow${cls ? ' ' + cls : ''}">${k}</span><span>${esc(v)}</span></div>`;
   const note = e && e.desc ? row(g ? 'YOUR NOTES' : 'DESCRIPTION', e.desc) : '';
   if (!g) return note ? `<div class="g-text">${note}</div>` : '';
-  const frames = g.frames.length ? `<div class="frames">${g.frames.map(([label, s], i) => `<figure class="frame"><figcaption>${i + 1} · ${esc(label)}</figcaption><svg viewBox="0 0 340 230" role="img" aria-label="${esc(label)}">${GUIDE_DEFS}${s}</svg></figure>`).join('')}</div>` : '<p class="muted sm g-soon">Drawings coming soon.</p>';
+  const NO_DRAW = ['bikesprint', 'rowsprint', 'ttgames', 'aerobic', 'jumprope', 'easybike', 'easyrow', 'easyjog', 'easyrun', 'treadmill', 'skierg', 'shuttle'];
+  const frames = g.frames.length ? `<div class="frames">${g.frames.map(([label, s], i) => `<figure class="frame"><figcaption>${i + 1} · ${esc(label)}</figcaption><svg viewBox="0 0 340 230" role="img" aria-label="${esc(label)}">${GUIDE_DEFS}${s}</svg></figure>`).join('')}</div>` : NO_DRAW.includes(exId) ? '' : '<p class="muted sm g-soon">Drawings coming soon.</p>';
   return `${frames}<div class="g-text">${row('SETUP', g.setup)}${row('MOVE', g.move)}${row('KEY', g.key)}${row('BENEFIT', g.benefit, 'ben')}${note}</div>`;
 }
 

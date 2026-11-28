@@ -108,7 +108,7 @@ const LIBRARY = [
 ];
 LIBRARY.forEach(([id, name, cat, type, uni, equip, rest, setup, move, key, benefit]) => {
   if (!SEED_EXERCISES.some((e) => e.id === id)) SEED_EXERCISES.push({ id, name, cat, type, uni, equip, rest });
-  if (typeof GUIDES !== 'undefined' && !GUIDES[id]) GUIDES[id] = { setup, move, key, benefit, frames: [] };
+  if (typeof GUIDES !== 'undefined') { if (!GUIDES[id]) GUIDES[id] = { setup, move, key, benefit, frames: [] }; else if (!GUIDES[id].setup) Object.assign(GUIDES[id], { setup, move, key, benefit }); }
 });
 
 /* Warm-up (counts in the session %) and optional cool-down for the built-in plans */
