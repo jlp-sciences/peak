@@ -334,7 +334,10 @@ function awards() {
   const maxedDates = out.list.map((x) => (x.t.fam === 'goal' ? (x.bestEver >= x.max ? 'y' : null) : (x.level >= x.max ? x.dates[x.max - 1] : null)));
   const maxed = maxedDates.filter(Boolean).length;
   const ult = TROPHIES.find((t) => t.fam === 'ultimate');
-  out.list.push(Object.assign({ t: ult }, { level: maxed >= TROPHIES.length - 1 ? 1 : 0, max: 1, value: maxed, next: TROPHIES.length - 1, dates: maxed >= TROPHIES.length - 1 ? [iso()] : [], tiers: [TROPHIES.length - 1] }));
+  // progress = every level unlocked across all the other trophies (goal trophies: best level ever reached)
+  const got = out.list.reduce((n, x) => n + Math.min(x.max, x.t.fam === 'goal' ? Math.max(x.level, x.bestEver || 0) : x.level), 0);
+  const tot = out.list.reduce((n, x) => n + x.max, 0); const N = out.list.length; const done = maxed >= N;
+  out.list.push(Object.assign({ t: ult }, { level: done ? 1 : 0, max: 1, value: got, next: tot, maxedN: maxed, trophiesN: N, dates: done ? [iso()] : [], tiers: [tot] }));
   AW = { key, data: out };
   return out;
 }
@@ -386,7 +389,7 @@ function trophyCard(x) {
   const t = x.t; const locked = x.level === 0; const secretHidden = t.fam === 'secret' && locked;
   const metal = t.fam === 'ultimate' ? (locked ? 'Locked' : 'Ultimate') : x.level ? metalOf(x.level - 1, x.max) : null; const col = metal && MED[metal] ? MED[metal][0] : '#4B5260';
   const art = secretHidden ? medalSVG('Secret', null, 52) : t.fam === 'ultimate' ? medalSVG(locked ? 'Locked' : 'Ultimate', 'crown', 52) : locked ? medalSVG('Locked', 'lock', 52) : medalSVG(metal, iconOf(t), 52);
-  const nextTxt = x.level < x.max ? `${t.fmt(Math.min(x.value, x.next))} / ${t.fmt(x.next)}` : 'Max level';
+  const nextTxt = t.fam === 'ultimate' ? (x.level ? 'Complete' : `${x.value} / ${x.next} levels · ${x.maxedN}/${x.trophiesN} maxed`) : x.level < x.max ? `${t.fmt(Math.min(x.value, x.next))} / ${t.fmt(x.next)}` : 'Max level';
   const pct = x.level < x.max ? Math.max(0, Math.min(100, 100 * x.value / x.next)) : 100;
   const MC = ['#D9935E', '#D3DAE3', '#F5C95A', '#8FE6DC', '#B9D0FF'];
   const dots = x.max > 1 && x.max <= 5 ? `<span class="tdots">${Array.from({ length: x.max }, (_, i) => `<i style="${i < x.level ? 'background:' + MED[metalOf(i, x.max)][0] : ''}"></i>`).join('')}</span>` : x.max > 5 ? `<span class="muted sm">${x.level}/${x.max}</span>` : '';
@@ -567,7 +570,7 @@ function trophySheet() {
   }
   const pct = x.level < x.max ? Math.max(0, Math.min(100, 100 * x.value / x.next)) : 100;
   const prog = x.level < x.max
-    ? `<section class="card tr-prog"><div class="row between"><span class="eyebrow">NEXT · ${esc(t.fam === 'ultimate' ? 'Ultimate' : metalOf(x.level, x.max))}</span><b>${t.fmt(Math.min(x.value, x.next))} / ${t.fmt(x.next)}</b></div><span class="tbar"><i style="width:${pct}%;background:${MED[t.fam === 'ultimate' ? 'Ultimate' : metalOf(x.level, x.max)][0]}"></i></span><small class="muted">${Math.round(pct)} %</small></section>`
+    ? `<section class="card tr-prog"><div class="row between"><span class="eyebrow">NEXT · ${esc(t.fam === 'ultimate' ? 'Ultimate' : metalOf(x.level, x.max))}</span><b>${t.fam === 'ultimate' ? `${x.value} / ${x.next} levels` : `${t.fmt(Math.min(x.value, x.next))} / ${t.fmt(x.next)}`}</b></div>${t.fam === 'ultimate' ? `<p class="muted sm">${x.maxedN} of ${x.trophiesN} trophies at their highest level</p>` : ''}<span class="tbar"><i style="width:${pct}%;background:${MED[t.fam === 'ultimate' ? 'Ultimate' : metalOf(x.level, x.max)][0]}"></i></span><small class="muted">${Math.round(pct)} %</small></section>`
     : `<section class="card tr-prog"><b>Highest level reached 🎉</b></section>`;
   const tip = tipFor(x, A); const tipHTML = tip ? `<section class="card tr-tip"><span class="eyebrow">HOW TO GET IT</span><p>${esc(tip)}</p></section>` : '';
   let levels = '';
