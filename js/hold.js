@@ -1,0 +1,102 @@
+/* Peak — timed sets: Start → 3 s get ready → hold → (3 s switch side → hold) → set ticked */
+const HOLD = { on: false, phase: null, end: 0, len: 0, rowId: null, item: null, iv: null, lastSec: null, t0: 0 };
+const PREP = 3, SWITCH = 3;
+
+function tone(freq, len, vol) {
+  if (D.settings.sound === false || !audioCtx) return;
+  try {
+    const v = Math.max(0.0002, ((D.settings.volume != null ? D.settings.volume : 70) / 100) * 0.8 * (vol || 1));
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain(); const at = audioCtx.currentTime;
+    o.frequency.value = freq; g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(v, at + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, at + len);
+    o.connect(g); g.connect(audioCtx.destination); o.start(at); o.stop(at + len + 0.02);
+  } catch (e) { /* ignore */ }
+}
+const buzz = (p) => { if (D.settings.vibrate !== false && navigator.vibrate) navigator.vibrate(p); };
+
+/* the button under the time field */
+function holdBtn(w, item, ex, row) {
+  if (!row || row.done || !['time', 'wt'].includes(ex.type) || !(row.t > 0)) return '';
+  const rows = ensureRows(w, item); const i = rows.indexOf(row); const nx = rows[i + 1];
+  const both = ex.uni && row.side === 'L' && nx && nx.side === 'R' && !nx.done;
+  return `<button class="btn primary big hold-go" data-act="hold-start">${svg('play', 18, 2)} Start · ${fmtT(row.t)}${both ? ' · L then R' : row.side ? ' · ' + row.side : ''}</button>`;
+}
+
+function holdStart() {
+  const w = active(); const item = w && w.items[w.cur]; if (!item) return;
+  const row = selectedRow(w, item); if (!row || row.done) return;
+  unlockAudio(); stopRest();
+  Object.assign(HOLD, { on: true, item, rowId: row.id, lastSec: null });
+  holdPhase('prep', PREP);
+  clearInterval(HOLD.iv); HOLD.iv = setInterval(holdTick, 100);
+}
+function holdPhase(phase, sec) {
+  HOLD.phase = phase; HOLD.len = sec; HOLD.end = Date.now() + sec * 1000; HOLD.t0 = Date.now(); HOLD.lastSec = null;
+  if (phase === 'work') { tone(1175, 0.35, 1); buzz(150); }
+  holdDraw();
+}
+function holdRow() { const w = active(); return w && HOLD.item && ensureRows(w, HOLD.item).find((r) => r.id === HOLD.rowId); }
+function holdTick() {
+  if (!HOLD.on) return;
+  const left = (HOLD.end - Date.now()) / 1000;
+  const sec = Math.ceil(left);
+  if (HOLD.phase !== 'work' && sec !== HOLD.lastSec && sec > 0) tone(784, 0.12, 0.8); // 3 · 2 · 1
+  if (HOLD.phase === 'work' && sec !== HOLD.lastSec && sec > 0 && sec <= 3) tone(660, 0.08, 0.6);
+  HOLD.lastSec = sec;
+  if (left <= 0) {
+    if (HOLD.phase === 'work') { holdFinish(HOLD.len); return; }
+    const row = holdRow(); holdPhase('work', row ? Number(row.t) || 30 : 30); return;
+  }
+  holdDraw();
+}
+/* a side is done: tick it, then switch side or close */
+function holdFinish(held) {
+  const w = active(); const item = HOLD.item; const row = holdRow(); if (!w || !row) { holdStop(true); return; }
+  tone(988, 0.25, 1); setTimeout(() => tone(1319, 0.4, 1), 260); buzz([250, 120, 250]);
+  row.t = Math.max(1, Math.round(held));
+  const rows = ensureRows(w, item); const nx = rows[rows.indexOf(row) + 1];
+  const ex = D.exercises[item.exId];
+  const goR = ex.uni && row.side === 'L' && nx && nx.side === 'R' && !nx.done;
+  toggleRow(w, item, row.id);
+  if (goR) { HOLD.rowId = nx.id; holdPhase('switch', SWITCH); return; }
+  holdStop(true);
+}
+function holdStop(quiet) {
+  clearInterval(HOLD.iv); HOLD.iv = null; HOLD.on = false; HOLD.phase = null;
+  const el = document.getElementById('hold'); if (el) el.remove();
+  if (!quiet) render();
+}
+
+/* full-screen overlay, drawn outside render() so it survives re-renders */
+function holdDraw() {
+  let el = document.getElementById('hold');
+  if (!el) { el = document.createElement('div'); el.id = 'hold'; el.className = 'hold'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Timed set'); document.body.appendChild(el); }
+  const row = holdRow(); const ex = HOLD.item && D.exercises[HOLD.item.exId];
+  const left = Math.max(0, (HOLD.end - Date.now()) / 1000);
+  const frac = HOLD.len ? 1 - left / HOLD.len : 0;
+  const R = 108, C = 2 * Math.PI * R;
+  const label = HOLD.phase === 'prep' ? 'Get ready' : HOLD.phase === 'switch' ? 'Switch side' : 'Hold';
+  const side = row && row.side ? (row.side === 'L' ? 'Left side' : 'Right side') : '';
+  const big = HOLD.phase === 'work' ? fmtClock(Math.ceil(left)) : String(Math.ceil(left) || 1);
+  const col = HOLD.phase === 'work' ? (row && row.side === 'R' ? 'var(--R)' : 'var(--L)') : 'var(--muted)';
+  el.dataset.phase = HOLD.phase;
+  el.innerHTML = `<div class="hold-in">
+    <div class="hold-ex">${ex ? esc(ex.name) : ''}</div>
+    <div class="hold-ph">${label}${side ? ' · ' + side : ''}</div>
+    <svg class="hold-ring" viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="${R}" fill="none" stroke="var(--line)" stroke-width="10"/>
+      <circle cx="120" cy="120" r="${R}" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(frac * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 120 120)"/></svg>
+    <div class="hold-big ${HOLD.phase === 'work' ? '' : 'count'}">${big}</div>
+    <div class="hold-sub">${HOLD.phase === 'work' ? 'of ' + fmtT(HOLD.len) : HOLD.phase === 'switch' ? 'then ' + fmtT(row ? row.t : 0) : 'then ' + fmtT(row ? row.t : 0)}</div>
+    <button class="btn outline big hold-stop" data-act="hold-stop">${HOLD.phase === 'work' ? 'Stop · keep ' + fmtT(Math.max(1, Math.round((Date.now() - HOLD.t0) / 1000))) : 'Cancel'}</button>
+  </div>`;
+}
+
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-act]'); if (!b) return;
+  if (b.dataset.act === 'hold-start') holdStart();
+  else if (b.dataset.act === 'hold-stop') {
+    if (HOLD.phase === 'work') holdFinish((Date.now() - HOLD.t0) / 1000);
+    else holdStop();
+  }
+});
+document.addEventListener('visibilitychange', () => { if (HOLD.on && document.visibilityState === 'visible') holdTick(); });

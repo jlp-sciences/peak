@@ -644,3 +644,15 @@ html[data-mode="light"] .frame svg { background: var(--frame); }
 .toggle.vol > span { min-width: 92px; }
 .toggle.col { flex-direction: column; align-items: stretch; }
 .sm-btn { padding: 6px 12px; font-size: 13px; min-height: 0; }
+/* timed set: start button + full-screen countdown */
+.hold-go { margin-top: 2px; }
+.hold { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; background: var(--grad), var(--bg); padding: env(safe-area-inset-top) 20px env(safe-area-inset-bottom); touch-action: none; }
+.hold-in { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; max-width: 360px; text-align: center; }
+.hold-ex { font-size: 15px; color: var(--muted); font-weight: 600; }
+.hold-ph { font-size: 24px; font-weight: 800; color: var(--text); margin-bottom: 10px; }
+.hold-ring { width: 260px; height: 260px; }
+.hold-big { position: absolute; top: 96px; left: 0; right: 0; height: 260px; display: flex; align-items: center; justify-content: center; font-size: 64px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text); pointer-events: none; }
+.hold-big.count { font-size: 110px; }
+.hold-sub { color: var(--muted); font-size: 14px; margin: 6px 0 18px; }
+.hold-stop { width: 100%; }
+.hold[data-phase="switch"] .hold-ph { color: var(--Rt); }

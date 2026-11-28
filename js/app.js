@@ -1,7 +1,7 @@
 /* Peak — app logic (vanilla JS, no build step). */
 'use strict';
 
-const APP_VERSION = '1.13.0';
+const APP_VERSION = '1.14.0';
 const STORE_KEY = 'peak.v1';
 
 /* ---------- helpers ---------- */
@@ -26,6 +26,7 @@ const ICON = {
   more: '<circle cx="12" cy="5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="19" r="1.6" fill="currentColor"/>',
   check: '<path d="M5 12l5 5 9-10"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  play: '<path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   run: '<path d="M2 16c3 0 3-6 6.5-6S12 16 15.5 16 19 10 22 9"/>',
   timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>',
@@ -542,6 +543,7 @@ function entryHTML(w, item) {
     ${ex.ref ? `<p class="ref">FitNotes ref · ${esc(ex.ref.date)} · ${esc(ex.ref.text)}</p>` : ''}
     ${row ? `<span class="eyebrow">EDITING SET ${idx}${row.side ? ' · ' + row.side : ''}${row.done ? ' · DONE' : ''}</span>` : ''}
     <div class="fields">${fields}</div>
+    ${typeof holdBtn === 'function' ? holdBtn(w, item, ex, row) : ''}
     ${row && isPair(ex) && ['wr', 'wd', 'wt'].includes(ex.type) ? `<div class="seg-ctl dbm" role="group" aria-label="How the weight is logged">${[['total', 'Total of both'], ['each', 'Each dumbbell']].map(([v, l]) => `<button class="${dbmOf(ex) === v ? 'on' : ''}" aria-pressed="${dbmOf(ex) === v}" data-act="dbm" data-v="${v}">${l}</button>`).join('')}</div>` : ''}
     ${ex.uni && row ? `<div class="sides" role="group" aria-label="Side of this set">
       <button class="side L${row.side === 'L' ? ' on' : ''}" aria-pressed="${row.side === 'L'}" data-act="side" data-v="L">L · Left</button>
