@@ -1,7 +1,7 @@
 /* Peak — app logic (vanilla JS, no build step). */
 'use strict';
 
-const APP_VERSION = '1.12.2';
+const APP_VERSION = '1.13.0';
 const STORE_KEY = 'peak.v1';
 
 /* ---------- helpers ---------- */
@@ -240,7 +240,8 @@ function sessionPct(w) {
   return { pct: tot ? Math.min(100, Math.round(100 * done / tot)) : 0, done, tot };
 }
 const isPair = (ex) => !!ex && ((typeof PAIR_IDS !== 'undefined' && PAIR_IDS.has(ex.id)) || ex.pair === true);
-const dbEach = (ex) => isPair(ex) && ex.dbm === 'each';
+const dbmOf = (ex) => ex.dbm || (D.settings && D.settings.dbm) || 'total';
+const dbEach = (ex) => isPair(ex) && dbmOf(ex) === 'each';
 const dispW = (ex, w) => (dbEach(ex) ? Math.round((w || 0) * 5) / 10 : w); // shown value (per dumbbell when chosen)
 const wTxt = (ex, w) => (dbEach(ex) ? '2 × ' + fmtW(Math.round((w || 0) * 5) / 10) + ' kg' : fmtW(w) + ' kg');
 function ringHTML(c, col, d) {
@@ -283,9 +284,9 @@ function toggleRow(w, item, rowId) {
   });
   const next = rows.find((x) => !x.done);
   const goR = ex.uni && row.side === 'L' && next && next.side === 'R';
-  if (!goR && ex.rest) startRest(ex.rest, ex.name, ex.id);
+  if (!goR && ex.rest && D.settings.autoRest !== false) startRest(ex.rest, ex.name, ex.id);
   UI.selRow = next ? next.id : null;
-  if (!next && typeof nextSheet === 'function') { UI.nextFrom = w.items.indexOf(item); UI.sheet = 'next'; }
+  if (!next && typeof nextSheet === 'function' && D.settings.autoNext !== false) { UI.nextFrom = w.items.indexOf(item); UI.sheet = 'next'; }
   save(); render();
 }
 function addRow(w, item) {
@@ -397,7 +398,7 @@ function tickRest() {
 /* ---------- wake lock ---------- */
 let wakeLock = null;
 async function keepAwake() {
-  if (!active() || document.visibilityState !== 'visible') return;
+  if (!active() || document.visibilityState !== 'visible' || D.settings.awake === false) return;
   try { if ('wakeLock' in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); } } catch (e) { wakeLock = null; }
 }
 function releaseWake() { try { if (wakeLock) wakeLock.release(); } catch (e) { /* ignore */ } wakeLock = null; }
@@ -541,7 +542,7 @@ function entryHTML(w, item) {
     ${ex.ref ? `<p class="ref">FitNotes ref · ${esc(ex.ref.date)} · ${esc(ex.ref.text)}</p>` : ''}
     ${row ? `<span class="eyebrow">EDITING SET ${idx}${row.side ? ' · ' + row.side : ''}${row.done ? ' · DONE' : ''}</span>` : ''}
     <div class="fields">${fields}</div>
-    ${row && isPair(ex) && ['wr', 'wd', 'wt'].includes(ex.type) ? `<div class="seg-ctl dbm" role="group" aria-label="How the weight is logged">${[['total', 'Total of both'], ['each', 'Each dumbbell']].map(([v, l]) => `<button class="${(ex.dbm || 'total') === v ? 'on' : ''}" aria-pressed="${(ex.dbm || 'total') === v}" data-act="dbm" data-v="${v}">${l}</button>`).join('')}</div>` : ''}
+    ${row && isPair(ex) && ['wr', 'wd', 'wt'].includes(ex.type) ? `<div class="seg-ctl dbm" role="group" aria-label="How the weight is logged">${[['total', 'Total of both'], ['each', 'Each dumbbell']].map(([v, l]) => `<button class="${dbmOf(ex) === v ? 'on' : ''}" aria-pressed="${dbmOf(ex) === v}" data-act="dbm" data-v="${v}">${l}</button>`).join('')}</div>` : ''}
     ${ex.uni && row ? `<div class="sides" role="group" aria-label="Side of this set">
       <button class="side L${row.side === 'L' ? ' on' : ''}" aria-pressed="${row.side === 'L'}" data-act="side" data-v="L">L · Left</button>
       <button class="side R${row.side === 'R' ? ' on' : ''}" aria-pressed="${row.side === 'R'}" data-act="side" data-v="R">R · Right</button></div>
@@ -682,6 +683,7 @@ function sheetHTML() {
       <button class="btn outline" data-act="plan-new">${svg('plus', 18, 2)} New plan</button>
       <p class="muted sm">Each plan keeps its place when you switch.</p>`;
   } else if (UI.sheet === 'more') {
+    if (typeof settingsHTML === 'function') body = settingsHTML(); else
     body = `<h2>Settings & data</h2>
       ${typeof routinesView === 'function' ? `<button class="list-btn" data-act="go" data-v="routines"><span><b>Routines</b><small>Change the routines for good</small></span>${svg('chev', 18, 2)}</button>` : ''}
       ${typeof avatarHTML === 'function' ? `<button class="list-btn acct-row" data-act="go" data-v="account">${avatarHTML(36)}<span><b>Account</b><small>${D.sync && D.sync.profile ? esc(D.sync.profile.email) : 'Sign in with Google'}</small></span></button>` : ''}
@@ -730,6 +732,7 @@ function render() {
   };
   if (typeof planEditView === 'function') views.planedit = planEditView;
   if (typeof EXTRA_VIEWS !== 'undefined') Object.assign(views, EXTRA_VIEWS);
+  if (typeof applyTheme === 'function') applyTheme();
   const app = $('#app');
   app.className = 'app view-' + UI.view;
   $('#main').innerHTML = (views[UI.view] || viewToday)();
