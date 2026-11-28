@@ -13,7 +13,7 @@ function liveBarHTML() {
     sub = itemDone(w, item) ? 'All sets done' : `Set ${n} of ${same.length}${row && row.side ? ' · ' + row.side : ''}`;
   }
   const mins = Math.max(0, Math.floor((Date.now() - (w.start || Date.now())) / 60000));
-  return `<button class="livebar" data-act="go" data-v="session" aria-label="Back to the session">
+  return `<button class="livebar" data-act="live-go" aria-label="Back to the current exercise">
     ${ring || `<span class="ring"></span>`}
     <span class="lb-txt"><b>${name}</b><small>${sub ? sub + ' · ' : ''}<span id="lb-min">${mins} min</span></small></span>
     <span class="lb-rest" id="lb-rest" ${REST.end ? '' : 'hidden'}><em>REST</em><strong id="lb-rest-t">${REST.end ? fmtClock(Math.max(0, (REST.end - Date.now()) / 1000)) : ''}</strong></span>
@@ -47,3 +47,18 @@ setInterval(() => {
   </defs></svg>`;
   (document.body || document.documentElement).appendChild(d);
 })();
+
+/* tap: open the session on the current exercise, scrolled to the set being done */
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-act="live-go"]'); if (!b) return;
+  go('session');
+  requestAnimationFrame(() => {
+    const card = document.querySelector('.card.current'); if (!card) return;
+    const row = card.querySelector('.set-row.sel') || card.querySelector('.set-row:not(.done)');
+    const head = document.querySelector('.sess-top'); const hh = head ? head.getBoundingClientRect().height : 70;
+    let y = window.scrollY + card.getBoundingClientRect().top - hh - 8; // exercise name just under the header…
+    if (row) { const rb = window.scrollY + row.getBoundingClientRect().bottom; if (rb - y > window.innerHeight * 0.72) y = rb - window.innerHeight * 0.6; } // …unless the set would be too low
+    window.scrollTo(0, Math.max(0, y));
+    card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash');
+  });
+});

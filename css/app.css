@@ -683,3 +683,5 @@ html[data-mode="light"] .livebar { background: #FFFFFF; box-shadow: 0 6px 20px r
 .g-ring .val { stroke: url(#pk-go); }
 .g-ring.met .val { stroke: url(#pk-met); }
 .sum-ring .val { stroke: url(#pk-go); }
+.card.current.flash { animation: cur-flash 1.1s ease-out 1; }
+@keyframes cur-flash { 0% { box-shadow: 0 0 0 2px var(--Lt); } 100% { box-shadow: 0 0 0 2px transparent; } }
