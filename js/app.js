@@ -1,7 +1,7 @@
 /* Peak — app logic (vanilla JS, no build step). */
 'use strict';
 
-const APP_VERSION = '1.10.0';
+const APP_VERSION = '1.11.0';
 const STORE_KEY = 'peak.v1';
 
 /* ---------- helpers ---------- */
@@ -47,7 +47,7 @@ function seed() {
   const ex = {}; SEED_EXERCISES.forEach((e) => { ex[e.id] = JSON.parse(JSON.stringify(e)); });
   const plans = {}; SEED_PLANS.forEach((p) => { plans[p.id] = JSON.parse(JSON.stringify(p)); });
   const progress = {}; Object.keys(plans).forEach((id) => { progress[id] = { cycle: 0, week: 1, done: {}, since: iso(), csince: iso() }; });
-  return { v: 1, created: Date.now(), settings: { activePlan: 'tt-season', sound: true, vibrate: true, goalWeight: 76, planV2: true, warmupV2: true }, exercises: ex, plans, progress, workouts: [], runs: {}, body: { measures: [], tests: [] }, active: null };
+  return { v: 1, created: Date.now(), settings: { activePlan: 'tt-season', sound: true, vibrate: true, goalWeight: 76, planV2: true, warmupV2: true, planDoc: typeof PLAN_DOC !== 'undefined' ? PLAN_DOC : null }, exercises: ex, plans, progress, workouts: [], runs: {}, body: { measures: [], tests: [] }, active: null };
 }
 function load() {
   try { D = JSON.parse(localStorage.getItem(STORE_KEY)); } catch (e) { D = null; }
@@ -55,12 +55,12 @@ function load() {
   // add seed exercises / plans that appeared in a newer version, without touching user edits
   SEED_EXERCISES.forEach((e) => { if (!D.exercises[e.id]) D.exercises[e.id] = JSON.parse(JSON.stringify(e)); });
   SEED_PLANS.forEach((p) => { if (!D.plans[p.id] && !(D.settings.removedPlans || []).includes(p.id)) { D.plans[p.id] = JSON.parse(JSON.stringify(p)); D.progress[p.id] = { cycle: 0, week: 1, done: {} }; } });
-  // plan document of 24 Nov 2026: the built-in plans are replaced, progress (cycle, week, ticks) is kept
-  if (!D.settings.planV2) {
+  // a new plan document: the built-in plans are replaced, progress (cycle, week, ticks) is kept
+  if (typeof PLAN_DOC !== 'undefined' && D.settings.planDoc !== PLAN_DOC) {
     SEED_PLANS.forEach((sp) => { if (!D.plans[sp.id] && (D.settings.removedPlans || []).includes(sp.id)) return;
       D.plans[sp.id] = Object.assign(JSON.parse(JSON.stringify(sp)), { upd: Date.now() });
       const pr = progOf(sp.id); Object.keys(pr.done || {}).forEach((k) => { if (!sp.sessions.some((x) => x.id === k)) delete pr.done[k]; }); pr.upd = Date.now(); });
-    D.settings.planV2 = true; D.settings.warmupV2 = true;
+    D.settings.planV2 = true; D.settings.warmupV2 = true; D.settings.planDoc = PLAN_DOC;
   }
   if (!D.settings.warmupV2 && typeof addWarmups === 'function') {
     addWarmups(Object.values(D.plans), !!D.settings.warmupV1); D.settings.warmupV2 = true;
@@ -461,7 +461,8 @@ function viewToday() {
   const segs = Array.from({ length: plan.weeks }, (_, i) => `<i class="seg${i + 1 < pr.week ? ' full' : i + 1 === pr.week ? ' cur' : ''}"></i>`).join('');
   const chips = plan.sessions.map((s) => {
     const done = !!pr.done[s.id];
-    return `<div class="sess-chip${done ? ' done' : ''}${s.required ? '' : ' opt'}"><span class="tick">${done ? svg('check', 12, 3.5) : ''}</span>${esc(s.name)}${s.required ? '' : ' · opt.'}</div>`;
+    const skip = s.skipLight && isLightWeek(plan) && !done;
+    return `<div class="sess-chip${done ? ' done' : ''}${s.required ? '' : ' opt'}${skip ? ' skip' : ''}"><span class="tick">${done ? svg('check', 12, 3.5) : ''}</span>${esc(s.name)}${skip ? ' · skip (light week)' : s.required ? '' : ' · opt.'}</div>`;
   }).join('');
   const next = plan.sessions.find((s) => s.required && !pr.done[s.id]) || plan.sessions.find((s) => !pr.done[s.id]);
   let nextHTML = '';

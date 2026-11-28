@@ -1,6 +1,7 @@
 """Build Peak's SEED_PLANS (tt-season + away) from the converted plan."""
 import json, math, sys, subprocess
 d = json.loads(subprocess.check_output(['python3', 'convert.py', sys.argv[1], 'types.json']))
+HEAD_LIGHT = next((l for l in open(sys.argv[1]).read().splitlines() if l.startswith('WEEKS PER CYCLE')), '')
 assert not d['warn'], d['warn']
 CATS = json.load(open('cats.json'))
 S = {s['id']: s for s in d['sessions']}
@@ -47,15 +48,18 @@ tt = {'id': 'tt-season', 'v': 2, 'name': 'TT Season 2026–27', 'weeks': d['head
       'cycles': [{'key': 'A', 'name': 'Strength'}, {'key': 'B', 'name': 'Power'}, {'key': 'C', 'name': 'Speed & transfer'}],
       'sessions': [sess(S[k]) for k in ('gym1', 'gym2', 'gym3', 'cond', 'aero')]}
 S['cond']['name'] = 'Sunday A'; S['aero']['name'] = 'Sunday B'
-tt['sessions'] = [sess(S[k]) for k in ('gym1', 'gym2', 'gym3', 'cond', 'aero')]
+order = [k for k in ('gym1', 'gym2', 'gym3', 'gym4', 'cond', 'aero') if k in S]
+tt['sessions'] = [sess(S[k]) for k in order]
+if 'Gym 4 skipped' in HEAD_LIGHT: next(x for x in tt['sessions'] if x['id'] == 'gym4')['skipLight'] = True
 away = {'id': 'away', 'v': 2, 'name': 'Away — no gym', 'weeks': 1, 'lightLast': False, 'cycles': [{'key': 'A', 'name': 'Weekly'}],
         'sessions': [dict(sess(S[k], True), name=n) for k, n in (('outA', 'Out A'), ('outB', 'Out B'), ('outC', 'Out C'))]}
 for s in away['sessions']: s['title'] = s['title']
-js = '/* Built from the plan document (plan conversation, ' + sys.argv[2] + ') with tools/planconv — do not edit by hand, re-import the plan instead. */\nconst SEED_PLANS = ' + json.dumps([tt, away], ensure_ascii=False, indent=1) + ';\n'
+js = '/* Built from the plan document (plan conversation, ' + sys.argv[2] + ') with tools/planconv — do not edit by hand, re-import the plan instead. */\nconst PLAN_DOC = ' + json.dumps(sys.argv[2]) + ';\nconst SEED_PLANS = ' + json.dumps([tt, away], ensure_ascii=False, indent=1) + ';\n'
 open('seed_plans.js', 'w').write(js)
 if len(sys.argv) > 3:  # path of js/data.js: replace the SEED_PLANS block
     lines = open(sys.argv[3]).read().split('\n')
     st = next(i for i, l in enumerate(lines) if l.startswith('const SEED_PLANS'))
+    if st and lines[st - 1].startswith('const PLAN_DOC'): st -= 1
     if st and lines[st - 1].startswith('/* Built from the plan document'): st -= 1
     en = next(i for i in range(st + 1, len(lines)) if lines[i] == '];')
     lines[st:en + 1] = js.rstrip('\n').split('\n')

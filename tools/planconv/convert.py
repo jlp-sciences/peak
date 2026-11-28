@@ -13,11 +13,13 @@ NAME2ID = {
   'pallof press': 'pallof', 'single-leg romanian deadlift': 'slrdl', 'single-arm cable row': 'cablerow', 'stationary bike sprint': 'bikesprint',
   'ankle wall drill': 'anklewall', 'easy jog': 'easyjog', 'lateral shuttle game': 'shuttle', 'easy run': 'easyrun',
   'split squat isometric hold': 'splithold', 'explosive push-up': 'plyopush', 'pike push-up': 'pike', 'single-arm backpack row': 'bprow',
-  'single-arm backpack curl': 'bpcurl', 'standing band rotation': 'bandrot'
+  'single-arm backpack curl': 'bpcurl', 'standing band rotation': 'bandrot',
+  'face pull': 'facepull', 'dumbbell bench press': 'dbbench', 'dip': 'dips', 'dumbbell lateral raise': 'latraise',
+  'cable external rotation': 'extrot', 'copenhagen plank': 'copenhagen', 'single-leg standing calf raise': 'slcalf'
 }
 # exercise types in the app (for reps given on a timed exercise, etc.)
 TYPES = json.load(open(sys.argv[2])) if len(sys.argv) > 2 else {}
-SESSION_IDS = {'G1': 'gym1', 'G2': 'gym2', 'G3': 'gym3', 'G3M': 'gym3m', 'C1': 'cond', 'C2': 'aero', 'O1': 'outA', 'O2': 'outB', 'O3': 'outC'}
+SESSION_IDS = {'G1': 'gym1', 'G2': 'gym2', 'G3': 'gym3', 'G3M': 'gym3m', 'G4': 'gym4', 'C1': 'cond', 'C2': 'aero', 'O1': 'outA', 'O2': 'outB', 'O3': 'outC'}
 
 def secs(v):
     m, s = v.split(':'); return int(m) * 60 + int(s)

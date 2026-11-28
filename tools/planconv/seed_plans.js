@@ -1,4 +1,5 @@
-/* Built from the plan document (plan conversation, 2026-11-24) with tools/planconv — do not edit by hand, re-import the plan instead. */
+/* Built from the plan document (plan conversation, 2026-11-28) with tools/planconv — do not edit by hand, re-import the plan instead. */
+const PLAN_DOC = "2026-11-28";
 const SEED_PLANS = [
  {
   "id": "tt-season",
@@ -183,7 +184,7 @@ const SEED_PLANS = [
     "name": "Gym 2",
     "title": "Upper body & rotational power",
     "required": true,
-    "minutes": 55,
+    "minutes": 57,
     "tpl": {
      "A": [
       [
@@ -202,6 +203,15 @@ const SEED_PLANS = [
           15
          ],
          "s": 2
+        },
+        {
+         "ex": "facepull",
+         "r": [
+          15,
+          15
+         ],
+         "s": 2,
+         "cue": "light, pull to the forehead, thumbs back, shoulder health"
         },
         {
          "ex": "thoracic",
@@ -567,6 +577,151 @@ const SEED_PLANS = [
      ]
     },
     "matchable": true
+   },
+   {
+    "id": "gym4",
+    "name": "Gym 4",
+    "title": "Upper body & missing areas",
+    "required": false,
+    "minutes": 35,
+    "tpl": {
+     "A": [
+      [
+       "Warm-up",
+       [
+        {
+         "ex": "pullapart",
+         "r": [
+          15,
+          15
+         ],
+         "s": 2
+        },
+        {
+         "ex": "thoracic",
+         "L": 1,
+         "R": 1,
+         "t": 30,
+         "cue": "8 reps per side"
+        }
+       ]
+      ],
+      [
+       "Strength",
+       [
+        {
+         "ex": "dbbench",
+         "r": [
+          8,
+          10
+         ],
+         "s": 3,
+         "cue": "two dumbbells, RPE 8; at 3 × 10 clean, +2 kg total",
+         "w4": {
+          "s": 2
+         }
+        }
+       ]
+      ],
+      [
+       "Accessory",
+       [
+        {
+         "ex": "dips",
+         "r": [
+          8,
+          12
+         ],
+         "s": 3,
+         "cue": "superset with lateral raise; cable triceps extension if no dip station; at 3 × 12, add load",
+         "w4": {
+          "s": 2
+         }
+        },
+        {
+         "ex": "latraise",
+         "r": [
+          12,
+          15
+         ],
+         "s": 3,
+         "cue": "two dumbbells, controlled, no swing",
+         "w4": {
+          "s": 2
+         }
+        },
+        {
+         "ex": "facepull",
+         "r": [
+          15,
+          15
+         ],
+         "s": 3,
+         "cue": "superset with external rotation; thumbs back",
+         "w4": {
+          "s": 2
+         }
+        },
+        {
+         "ex": "extrot",
+         "r": [
+          12,
+          12
+         ],
+         "L": 2,
+         "R": 2,
+         "cue": "elbow tucked to the side, slow"
+        }
+       ]
+      ],
+      [
+       "Core",
+       [
+        {
+         "ex": "copenhagen",
+         "t": 20,
+         "L": 3,
+         "R": 2,
+         "cue": "superset with calf raise; start with knee support, not the day before a match the first weeks",
+         "w4": {
+          "L": 2
+         }
+        },
+        {
+         "ex": "slcalf",
+         "r": [
+          12,
+          12
+         ],
+         "L": 3,
+         "R": 2,
+         "cue": "full range, 1 s pause at the top",
+         "w4": {
+          "L": 2
+         }
+        }
+       ]
+      ],
+      [
+       "Mobility",
+       [
+        {
+         "ex": "doorpec",
+         "t": 60,
+         "L": 1,
+         "R": 1
+        },
+        {
+         "ex": "sleeper",
+         "t": 60,
+         "L": 1,
+         "R": 2
+        }
+       ]
+      ]
+     ]
+    },
+    "skipLight": true
    },
    {
     "id": "cond",
