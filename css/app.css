@@ -602,3 +602,35 @@ button.why-card { width: 100%; text-align: left; font: inherit; color: inherit; 
 .sess-chip.skip { opacity: .45; text-decoration: line-through; }
 /* no zoom: no double-tap zoom, no pinch on iOS (see app.js) */
 html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* a sheet scrolls on its own: the page behind stays still */
+.sheet { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+body.sheet-open { overflow: hidden; }
+
+/* ---------- appearance: themes (light gradients) and light mode ---------- */
+:root { --grad: none; --sheet: var(--card); --frame: #171A20; }
+body { background: var(--grad), var(--bg); background-attachment: fixed; }
+html[data-theme="midnight"] { --grad: radial-gradient(120% 60% at 50% -10%, rgba(94,162,255,.10), transparent 60%); }
+html[data-theme="ocean"] { --bg: #0A111D; --bg2: #0E1726; --card: #121C2C; --card2: #1A2639; --line: #243248; --line2: #31425C;
+  --grad: linear-gradient(180deg, rgba(48,110,190,.22) 0%, rgba(10,17,29,0) 55%), radial-gradient(90% 50% at 100% 0%, rgba(64,200,220,.12), transparent 60%); }
+html[data-theme="ember"] { --bg: #130D0E; --bg2: #191113; --card: #1D1517; --card2: #281D20; --line: #35272A; --line2: #463438;
+  --grad: linear-gradient(180deg, rgba(255,120,60,.16) 0%, rgba(19,13,14,0) 50%), radial-gradient(80% 50% at 0% 0%, rgba(220,60,110,.12), transparent 60%); }
+html[data-theme="forest"] { --bg: #0B1310; --bg2: #0F1915; --card: #13201B; --card2: #1B2B24; --line: #24372F; --line2: #31483D;
+  --grad: linear-gradient(180deg, rgba(60,190,130,.16) 0%, rgba(11,19,16,0) 55%), radial-gradient(80% 50% at 100% 0%, rgba(200,220,90,.08), transparent 60%); }
+html[data-theme="aurora"] { --bg: #0E0D18; --bg2: #13111F; --card: #181627; --card2: #221F35; --line: #2E2A45; --line2: #3D3858;
+  --grad: linear-gradient(160deg, rgba(140,90,255,.20) 0%, rgba(14,13,24,0) 45%), radial-gradient(70% 45% at 100% 10%, rgba(40,210,190,.14), transparent 60%); }
+/* light mode: same idea, pale tinted gradients */
+html[data-mode="light"] { --bg: #F4F5F8; --bg2: #ECEEF2; --card: #FFFFFF; --card2: #EEF0F4; --line: #DCE0E7; --line2: #C7CDD7;
+  --text: #12151A; --soft: #3A414D; --muted: #5E6675; --faint: #8A92A0; --Lt: #2F7BE8; --Rt: #D9731F; color-scheme: light; }
+html[data-mode="light"][data-theme="midnight"] { --grad: linear-gradient(180deg, rgba(94,162,255,.14) 0%, rgba(244,245,248,0) 45%); }
+html[data-mode="light"][data-theme="ocean"] { --bg: #F1F6FB; --card2: #E8F0F8; --grad: linear-gradient(180deg, rgba(64,140,230,.22) 0%, rgba(241,246,251,0) 50%), radial-gradient(80% 45% at 100% 0%, rgba(60,200,220,.16), transparent 60%); }
+html[data-mode="light"][data-theme="ember"] { --bg: #FBF4F1; --card2: #F7ECE8; --grad: linear-gradient(180deg, rgba(255,140,80,.22) 0%, rgba(251,244,241,0) 50%), radial-gradient(80% 45% at 0% 0%, rgba(230,90,130,.14), transparent 60%); }
+html[data-mode="light"][data-theme="forest"] { --bg: #F1F8F4; --card2: #E7F2EC; --grad: linear-gradient(180deg, rgba(60,190,130,.20) 0%, rgba(241,248,244,0) 50%), radial-gradient(80% 45% at 100% 0%, rgba(190,210,80,.14), transparent 60%); }
+html[data-mode="light"][data-theme="aurora"] { --bg: #F5F3FB; --card2: #ECE9F7; --grad: linear-gradient(160deg, rgba(140,100,255,.20) 0%, rgba(245,243,251,0) 45%), radial-gradient(70% 45% at 100% 10%, rgba(40,200,180,.16), transparent 60%); }
+/* illustrations, medals and the climber keep their dark panels in light mode */
+html[data-mode="light"] .frame, html[data-mode="light"] .frames figure { background: var(--frame); color: #F2F4F7; }
+html[data-mode="light"] .card { box-shadow: 0 1px 2px rgba(20,30,50,.06), 0 6px 18px rgba(20,30,50,.05); }
+html[data-mode="light"] .btn.primary, html[data-mode="light"] .btn.filled { background: #12151A; color: #FFFFFF; border-color: #12151A; }
+html[data-mode="light"] .nav { background: rgba(255,255,255,.92); }
+html[data-mode="light"] .eyebrow.dark { color: #9AA3B2; }
+html[data-mode="light"] .sheet { box-shadow: 0 -8px 30px rgba(20,30,50,.18); }
+html[data-mode="light"] .frame svg { background: var(--frame); }

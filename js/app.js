@@ -1,7 +1,7 @@
 /* Peak — app logic (vanilla JS, no build step). */
 'use strict';
 
-const APP_VERSION = '1.12.1';
+const APP_VERSION = '1.12.2';
 const STORE_KEY = 'peak.v1';
 
 /* ---------- helpers ---------- */
@@ -721,6 +721,7 @@ function sheetHTML() {
 }
 
 /* ---------- render ---------- */
+const RENDER = { sheet: null };
 function render() {
   if (typeof saveView === 'function' && UI.view) setTimeout(saveView, 0);
   const views = {
@@ -734,7 +735,11 @@ function render() {
   $('#main').innerHTML = (views[UI.view] || viewToday)();
   $('#navwrap').innerHTML = (UI.view === 'session' || UI.view === 'planedit') ? '' : navHTML();
   if (typeof afterRender === 'function') afterRender();
-  $('#sheetwrap').innerHTML = sheetHTML();
+  // keep the sheet where it was scrolled when it is re-drawn (a tap, the rest timer, a sync…)
+  const oldSheet = $('#sheetwrap .sheet'); const keepY = oldSheet && RENDER.sheet === UI.sheet ? oldSheet.scrollTop : 0;
+  $('#sheetwrap').innerHTML = sheetHTML(); RENDER.sheet = UI.sheet;
+  const newSheet = $('#sheetwrap .sheet'); if (newSheet && keepY) newSheet.scrollTop = keepY;
+  document.body.classList.toggle('sheet-open', !!UI.sheet);
   if (typeof awardsAfterRender === 'function') { try { awardsAfterRender(); } catch (e) { console.error(e); } }
   const f = $('#import-file'); if (f) f.addEventListener('change', importFile);
   if (UI.view === 'session') keepAwake();

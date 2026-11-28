@@ -431,10 +431,10 @@ function nextSheet() {
   const after = pend.filter((p) => p.i > from); const before = pend.filter((p) => p.i <= from);
   if (after.length) {
     return `${head}<h2>Up next</h2>${select(after.concat(before))}
-      <div class="menu-list two"><button class="btn primary big" data-act="nx-go">Go</button><button class="btn outline big" data-act="close">Stay</button></div>`;
+      <div class="menu-list two"><button class="btn outline big" data-act="close">Stay</button><button class="btn primary big" data-act="nx-go">Go</button></div>`;
   }
   return `${head}<h2>Still to do</h2><p class="soft">This was the last exercise of the list, but some sets are missing.</p>${select(before)}
-    <div class="menu-list two"><button class="btn primary big" data-act="nx-go">Go</button><button class="btn outline big" data-act="close">Stay</button></div>`;
+    <div class="menu-list two"><button class="btn outline big" data-act="close">Stay</button><button class="btn primary big" data-act="nx-go">Go</button></div>`;
 }
 const _extraSheetFlow = extraSheet;
 extraSheet = function (name) { // eslint-disable-line no-global-assign
