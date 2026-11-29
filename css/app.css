@@ -716,3 +716,12 @@ html, body { overscroll-behavior-y: none; }
 .award-face .pop-medal, .award-face h2 { cursor: pointer; }
 .pop-more { margin: 2px 0 0; text-align: center; }
 .pace-line { margin: 2px 0 0; text-align: center; font-family: var(--display); font-size: 20px; font-variant-numeric: tabular-nums; color: var(--Lt); }
+/* supersets */
+.gap-s { gap: 8px; flex-wrap: wrap; }
+.ss-btn.on { border-color: var(--Lt); color: var(--Lt); }
+.ss-btn svg { vertical-align: -2px; }
+.ex-row.ss { position: relative; }
+.ex-row.ss::before { content: ''; position: absolute; left: 3px; width: 3px; background: linear-gradient(180deg, var(--L), #4ADE80); }
+.ex-row.ss-a::before { top: 12px; bottom: 0; border-radius: 3px 3px 0 0; }
+.ex-row.ss-b::before { top: 0; bottom: 12px; border-radius: 0 0 3px 3px; }
+.ss-tag { font-size: 11px; font-weight: 800; letter-spacing: .5px; padding: 2px 7px; border-radius: 8px; background: var(--card2); color: var(--Lt); border: 1px solid var(--line2); }

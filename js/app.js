@@ -1,7 +1,7 @@
 /* Peak — app logic (vanilla JS, no build step). */
 'use strict';
 
-const APP_VERSION = '1.17.0';
+const APP_VERSION = '1.18.0';
 const STORE_KEY = 'peak.v1';
 
 /* ---------- helpers ---------- */
@@ -27,6 +27,7 @@ const ICON = {
   check: '<path d="M5 12l5 5 9-10"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   play: '<path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   run: '<path d="M2 16c3 0 3-6 6.5-6S12 16 15.5 16 19 10 22 9"/>',
   timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>',
@@ -124,7 +125,7 @@ function buildItems(plan, session, opts) {
     const p = prescribe(it, pr.week, light, opts && opts.match);
     if (p) items.push({ exId: p.ex, block, presc: p });
   }));
-  return items;
+  return typeof ssAutoLink === 'function' ? ssAutoLink(items) : items;
 }
 
 function prescShort(p, ex) { const t = prescText(p, ex); const i = t.indexOf('rest '); return (i <= 0 ? (p ? t : '') : t.slice(0, i - 3)); }
@@ -322,6 +323,7 @@ function toggleRow(w, item, rowId) {
   });
   const next = rows.find((x) => !x.done);
   const goR = ex.uni && row.side === 'L' && next && next.side === 'R';
+  if (typeof ssAfterTick === 'function' && ssAfterTick(w, item, row, goR)) { save(); render(); return; }
   if (!goR && ex.rest && D.settings.autoRest !== false) startRest(ex.rest, ex.name, ex.id);
   UI.selRow = next ? next.id : null;
   if (!next && typeof nextSheet === 'function' && D.settings.autoNext !== false) { UI.nextFrom = w.items.indexOf(item); UI.sheet = 'next'; }
@@ -639,7 +641,7 @@ function viewSession() {
       <div class="row between top-al"><div><span class="eyebrow"><i class="dot" style="background:${CATS[ex.cat]}"></i> ${esc(item.block || ex.cat)}</span><h2>${esc(ex.name)}</h2><p class="soft">${esc(prescText(item.presc, ex))}</p></div><div class="row">${ex.uni ? '<span class="tag">L first</span>' : ''}<button class="icon-btn" aria-label="${esc(ex.name)}: guide, history, graph and records" data-act="exinfo" data-v="${ex.id}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button></div></div>
       ${item.replaced && D.exercises[item.replaced] ? `<p class="soft sm">Replaces ${esc(D.exercises[item.replaced].name)}</p>` : ''}
       ${item.presc && item.presc.cue && !item.replaced ? `<p class="cue">${esc(item.presc.cue)}</p>` : ''}
-      <button class="btn small outline replace-btn" data-act="sheet" data-v="replace">Replace</button>
+      <div class="row gap-s"><button class="btn small outline replace-btn" data-act="sheet" data-v="replace">Replace</button>${typeof ssPartner === 'function' ? `<button class="btn small outline ss-btn${ssPartner(w, item) ? ' on' : ''}" data-act="sheet" data-v="ss">${svg('link', 14, 2)} ${ssPartner(w, item) ? 'Superset ' + (ssLabels(w)[w.cur] || '') + ' · with ' + esc(D.exercises[ssPartner(w, item).exId].name) : 'Superset'}</button>` : ''}</div>
       ${(() => { const last = typeof lastExerciseNote === 'function' ? lastExerciseNote(item.exId, w.id) : null; return last && !item.note ? `<p class="last-note">Last note (${shortDate(last.date)}): ${esc(last.note)}</p>` : ''; })()}
       <div class="sets">${setRowsHTML(w, item)}</div>
       ${item.note || UI.noteOpen === 'item' ? `<label class="field sm-field">Exercise note<textarea rows="1" data-note="item" placeholder="e.g. seat at 4">${esc(item.note || '')}</textarea></label>` : '<button class="link" data-act="note-open" data-v="item">+ Exercise note</button>'}
@@ -648,15 +650,16 @@ function viewSession() {
   } else {
     detail = `<section class="card current"><h2>Add a first exercise</h2><p class="muted">Free session: pick exercises as you go.</p><button class="btn primary big" data-act="sheet" data-v="picker">Add exercise</button></section>`;
   }
-  let lastBlock = null;
+  let lastBlock = null; const SSL = typeof ssLabels === 'function' ? ssLabels(w) : {};
   const list = w.items.map((it, i) => {
     const ex = D.exercises[it.exId]; const d = itemDone(w, it); const c = itemCounts(w, it);
     const head = it.block !== lastBlock ? `<span class="eyebrow blk">${esc((it.block || '').toUpperCase())}</span>` : ''; lastBlock = it.block;
     const selOn = UI.selMode && UI.selItems.includes(i);
-    return `${head}<button class="ex-row${i === w.cur && !UI.selMode ? ' on' : ''}${d ? ' done' : ''}${UI.selMode ? ' selecting' : ''}${selOn ? ' picked' : ''}" data-act="${UI.selMode ? 'selex' : 'cur'}" data-i="${i}"${UI.selMode ? ` role="checkbox" aria-checked="${selOn}"` : ''}>
+    const ssc = SSL[i] ? (SSL[i].endsWith('1') ? ' ss ss-a' : ' ss ss-b') : '';
+    return `${head}<button class="ex-row${ssc}${i === w.cur && !UI.selMode ? ' on' : ''}${d ? ' done' : ''}${UI.selMode ? ' selecting' : ''}${selOn ? ' picked' : ''}" data-act="${UI.selMode ? 'selex' : 'cur'}" data-i="${i}"${UI.selMode ? ` role="checkbox" aria-checked="${selOn}"` : ''}>
       ${UI.selMode ? `<span class="selbox">${selOn ? svg('check', 14, 3) : ''}</span>` : ringHTML(c, CATS[ex.cat], d)}
       <span class="ex-name"><b>${esc(ex.name)}</b><small>${esc(prescShort(it.presc, ex) || TYPES[ex.type])}</small></span>
-      <span class="muted sm">${c.n}/${c.total}</span></button>`;
+      ${SSL[i] ? `<span class="ss-tag">${SSL[i]}</span>` : ''}<span class="muted sm">${c.n}/${c.total}</span></button>`;
   }).join('');
   return `<header class="top sess-top"><button class="icon-btn" aria-label="Back to today" data-act="go" data-v="today">${svg('back')}</button>
       <div class="grow"><div class="strong">${esc(w.name.split(' — ')[0])}</div><span class="muted sm">${w.late && typeof shortDate === 'function' ? 'Logged for ' + shortDate(w.date) + ' · ' : ''}${w.planId ? 'Cycle ' + esc(w.cycle) + ' · Week ' + w.week + (w.light ? ' · light' : '') + (w.match ? ' · light version' : '') + ' · ' : ''}${mins} min</span></div>
