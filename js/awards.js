@@ -125,6 +125,7 @@ function careerStats(ws) {
   s.stillGot = counter([...new Set(prs.filter((p) => wOf[p.wid] && wOf[p.wid].gap >= 14).map((p) => p.wid))].map((id) => wOf[id].w.date));
   s.twin = counter(Object.values(prs.reduce((o, p) => { if (p.side) { const k = p.wid + p.exId; (o[k] = o[k] || { date: p.date, s: new Set() }).s.add(p.side); } return o; }, {})).filter((x) => x.s.size === 2).map((x) => x.date));
   s.quoteDays = counter(Object.keys(D.quotes || {}).sort());
+  s.aurora = counter(((D.settings && D.settings.aurora) || []).slice().sort());
   s.sneaky = counter([...new Set(prs.filter((p) => wOf[p.wid] && wOf[p.wid].w.light).map((p) => p.wid))].map((id) => wOf[id].w.date));
   Object.keys(CATS).forEach((c) => { s['cat_' + c] = counter(sets.filter((x) => exOf(x).cat === c).map((x) => x.date)); });
   // daily mobility sessions are not sessions, but their sets count for Stretch Goals
@@ -294,6 +295,7 @@ const TROPHIES = [
   T_('unbreakable', 'secret', 'Secret', 'Unbreakable', 'Reach a 52-week streak without using a joker', 'unbroken', [52]),
   T_('triple-crown', 'secret', 'Secret', 'Triple Crown', 'Set 3 personal records in one session', 'triple', [3]),
   T_('words-to-lift-by', 'secret', 'Secret', 'Words to Lift By', 'See the motivation of the day on 250 different days', 'quoteDays', [250]),
+  T_('northern-lights', 'secret', 'Secret', 'Northern Lights', 'See the northern lights over your mountain', 'aurora', [1]),
   T_('sneaky-strong', 'secret', 'Secret', 'Sneaky Strong', 'Set a record during a light week', 'sneaky', [1]),
   T_('perfect-mirror', 'secret', 'Secret', 'Perfect Mirror', 'Match your left reps on the right in every set, 10 sessions in a row', 'mirror', [10]),
   T_('leap-day', 'secret', 'Secret', 'Leap Day', 'Train on 29 February', 'leap', [1]),
@@ -481,6 +483,7 @@ function confettiHTML() {
 const EXTRA_VIEWS = { progress: progressView };
 const _extraSheetAwards = typeof extraSheet === 'function' ? extraSheet : () => '';
 const SECRET_HINTS = {
+  'northern-lights': 'Look at your mountain on a clear night. Sometimes the sky dances.',
   'early-bird': 'Some people train before the sun is up.', 'night-owl': 'Some people train when everyone else is asleep.',
   'fresh-start': 'A new year deserves a new start.', 'weekend-warrior': 'Rest day? Not for everyone.',
   'seven-days': 'A full week, without a single day off.', 'plan-b': 'When the machine is taken, adapt.',

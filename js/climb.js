@@ -85,8 +85,10 @@ function climbCardHTML(full) {
   const camps = [0.25, 0.5, 0.75].map((f, i) => { const [cx, cy] = trail(f); return `<g class="camp${n.frac >= f ? ' on' : ''}" transform="translate(${cx} ${cy})"><path d="M-7 0 L0 -10 L7 0 Z" fill="${n.frac >= f ? '#FF9E4A' : '#3A404B'}"/><text x="10" y="-2" class="camp-t">C${i + 1}</text></g>`; }).join('');
   const hues = ['#2E6B4F', '#2C5C8F', '#4B4796'][p.ei];
   const restProps = pose === 'rest' ? `<g transform="translate(${x + 26} ${y + 1})"><path d="M-12 0 L0 -16 L12 0 Z" fill="#FF9E4A"/><path d="M-3 0 L0 -7 L3 0 Z" fill="#D97B2E"/></g><g transform="translate(${x - 22} ${y})"><path class="fire" d="M-4 0 L0 -8 L4 0 Z" fill="#FAC775"/><path d="M-2 0 L0 -4 L2 0 Z" fill="#E35D5D"/></g>` : '';
-  const svgScene = `<svg class="climb-scene" viewBox="0 0 340 150" role="img" aria-label="${esc(name)} on ${esc(p.name)}, ${Math.round(n.frac * 100)} % of the climb">
-    <rect width="340" height="150" fill="${SKIES[p.ei]}"/><circle cx="40" cy="20" r="1.2" fill="#C9D0DB"/><circle cx="120" cy="12" r="1" fill="#C9D0DB"/><circle cx="300" cy="22" r="1.2" fill="#C9D0DB"/><circle cx="270" cy="54" r="1" fill="#C9D0DB"/>
+  const sky = typeof skyParts === 'function' ? skyParts(new Date(), p.ei) : null;
+  if (sky && sky.aurora && typeof noteAurora === 'function') noteAurora();
+  const svgScene = `<svg class="climb-scene" viewBox="0 0 340 150" role="img" aria-label="${esc(name)} on ${esc(p.name)}, ${Math.round(n.frac * 100)} % of the climb${sky ? ' · ' + esc(sky.label) : ''}">
+    ${sky ? `<defs>${sky.defs}</defs><rect width="340" height="150" fill="url(#sk-g)"/>${sky.back}` : `<rect width="340" height="150" fill="${SKIES[p.ei]}"/>`}
     <path d="M0 150 L70 96 L110 112 L180 52 L232 18 L290 70 L340 60 L340 150 Z" fill="${hues}" opacity=".5"/>
     <path d="M0 150 L120 104 L232 18 L340 120 L340 150 Z" fill="${hues}"/>
     <path d="M232 18 L340 120 L340 150 L290 150 Q270 90 232 18" fill="#000" opacity=".12"/>
@@ -94,9 +96,10 @@ function climbCardHTML(full) {
     <path d="M24 142 L96 118 L70 98 L150 76 L128 58 L196 40 L232 22" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="2" stroke-dasharray="3 5"/>
     ${camps}
     <g class="flag${n.frac >= 1 ? ' on' : ''}"><line x1="232" y1="18" x2="232" y2="2" stroke="#C9D0DB" stroke-width="2"/><path class="flagw" d="M232 2 L246 6 L232 10 Z" fill="${n.frac >= 1 ? '#E35D5D' : '#4B5260'}"/></g>
-    <ellipse class="cloud c1" cx="290" cy="30" rx="26" ry="8" fill="rgba(255,255,255,.12)"/><ellipse class="cloud c2" cx="60" cy="42" rx="30" ry="9" fill="rgba(255,255,255,.08)"/>
+    ${sky ? `<rect width="340" height="150" fill="${sky.tint[0]}" opacity="${sky.tint[1].toFixed(2)}" pointer-events="none"/>` : ''}
     ${restProps}
     <g class="climber pose-${pose}" style="transform:translate(${x}px,${y - 34 * sc}px)"><g transform="scale(${sc})">${climberA(pose, L)}</g></g>
+    ${sky ? sky.front : ''}
   </svg>`;
   const status = n.done ? 'Every expedition complete.' : pose === 'rest' ? esc(name) + ' is resting at camp — a session gets them moving again.' : 'At the summit: ' + esc(p.gear) + '.';
   return `<section class="card climb-card"><div class="row between"><span class="eyebrow">${esc(exp.name.toUpperCase())} · ${p.pi + 1}/${exp.peaks.length}</span><button class="link" data-act="sheet" data-v="climber">${esc(name)} ✎</button></div>

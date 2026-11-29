@@ -702,3 +702,14 @@ html, body { overscroll-behavior-y: none; }
 .sp-foot { position: sticky; bottom: calc(var(--nav-h) + 10px + env(safe-area-inset-bottom)); margin-top: 14px; z-index: 5; }
 .sp-foot .btn { width: 100%; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
 @media (min-width: 760px) { .sp-foot { bottom: 16px; } }
+/* sky over the climber */
+.sk-star.tw { animation: sk-tw 3.2s ease-in-out infinite alternate; }
+@keyframes sk-tw { to { opacity: .15; } }
+.sk-cloud { animation: drift 16s ease-in-out infinite alternate; } .sk-cloud.c2 { animation-duration: 21s; animation-direction: alternate-reverse; }
+.sk-rain { animation: sk-fall .7s linear infinite; }
+.sk-snow { animation: sk-fall 9s linear infinite; }
+@keyframes sk-fall { from { transform: translateY(0); } to { transform: translateY(150px); } }
+.sk-aurora { animation: sk-au 7s ease-in-out infinite alternate; transform-box: view-box; transform-origin: 50% 30%; }
+@keyframes sk-au { from { opacity: .45; transform: scaleY(.9); } to { opacity: .8; transform: scaleY(1.08) translateX(-6px); } }
+.sk-fogband { animation: drift 20s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .sk-star, .sk-cloud, .sk-rain, .sk-snow, .sk-aurora, .sk-fogband { animation: none; } }
