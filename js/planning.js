@@ -24,6 +24,7 @@ function plannedHero(list) {
   return `<section class="card hero planned-hero" data-lpp="1"><div class="row between"><span class="eyebrow"><i class="ring"></i> PLANNED TODAY</span><button class="icon-btn sm" aria-label="Skip or move the planned session" data-act="sheet" data-v="p-menu">✕</button></div><h2>${esc(plannedName(p))}</h2>${info}
     ${list.length > 1 ? `<p class="soft sm">Also planned: ${list.slice(1).map((x) => esc(plannedName(x))).join(', ')}</p>` : ''}
     <button class="btn primary big" ${startAttrs(p)}>Start</button>
+    ${!p.copy && !p.free && s ? `<button class="btn outline" data-act="splan" data-plan="${p.planId}" data-s="${p.sessionId}">Preview the session</button>` : ''}
     <button class="btn ghost" data-act="sheet" data-v="pick">Pick another session of this week</button><p class="muted sm center">Long press or ✕ to skip or move it.</p></section>`;
 }
 function plannedDayHTML(date) {

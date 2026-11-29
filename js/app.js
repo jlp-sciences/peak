@@ -463,7 +463,7 @@ function toast(msg) {
 }
 
 /* ---------- views ---------- */
-const navOn = (k) => UI.view === k || (k === 'exercises' && UI.view === 'exercise') || (k === 'today' && ['account', 'rpreview', 'routines', 'routine-edit'].includes(UI.view)) || (k === 'calendar' && UI.view === 'workout');
+const navOn = (k) => UI.view === k || (k === 'exercises' && UI.view === 'exercise') || (k === 'today' && ['account', 'rpreview', 'routines', 'routine-edit', 'splan'].includes(UI.view)) || (k === 'calendar' && UI.view === 'workout');
 function navHTML() {
   const items = [['today', 'Today'], ['calendar', 'Calendar'], ['progress', 'Progress'], ['exercises', 'Exercises'], ['analysis', 'Analysis'], ['body', 'Body']];
   return `<nav class="nav" aria-label="Main"><div class="nav-logo">${LOGO(34)}</div>${items.map(([k, l]) => `<button class="nav-btn${navOn(k) ? ' on' : ''}" data-act="go" data-v="${k}" ${navOn(k) ? 'aria-current="page"' : ''}>${svg(k, 24)}<span>${l}</span></button>`).join('')}</nav>`;
@@ -511,6 +511,7 @@ function viewToday() {
       ${key ? `<p class="soft">${esc(D.exercises[key.exId].name)} ${esc(prescShort(key.presc, D.exercises[key.exId]))}</p>` : ''}
       ${fallback ? `<p class="note">Cycle ${cyc.key} isn't written yet — using cycle A exercises.</p>` : ''}
       <button class="btn primary big" data-act="start" data-s="${next.id}">Start ${esc(next.name)}</button>
+      <button class="btn outline" data-act="splan" data-s="${next.id}">Preview the session</button>
       <button class="btn ghost" data-act="sheet" data-v="pick">Pick another session of this week</button></section>`;
   }
   const ran = !!D.runs[iso()];
@@ -701,7 +702,7 @@ function sheetHTML() {
       ${alts.map(([id, why]) => { const e = D.exercises[id]; return `<button class="list-btn" data-act="replace-with" data-v="${id}"><i class="dot" style="background:${CATS[e.cat]}"></i><span><b>${esc(e.name)}</b><small>${esc(why)} · ${esc(TYPES[e.type])}${e.uni ? ' · L/R' : ''}</small></span></button>`; }).join('') || '<p class="muted">No suggestion for this one.</p>'}
       <button class="btn outline" data-act="replace-other">Other exercise…</button>`;
   } else if (UI.sheet === 'pick') {
-    body = `<h2>Sessions of this week</h2>${plan.sessions.map((s) => `<button class="list-btn" data-act="start" data-s="${s.id}"><span><b>${esc(s.name)} — ${esc(s.title)}</b><small>${s.required ? 'Required' : 'Optional'}${pr.done[s.id] ? ' · done ✓' : ''}</small></span></button>`).join('')}`;
+    body = `<h2>Sessions of this week</h2><p class="muted sm">Tap one to see it before starting.</p>${plan.sessions.map((s) => `<button class="list-btn" data-act="splan" data-s="${s.id}"><span><b>${esc(s.name)} — ${esc(s.title)}</b><small>${s.required ? 'Required' : 'Optional'}${pr.done[s.id] ? ' · done ✓' : ''}</small></span></button>`).join('')}`;
   } else if (UI.sheet === 'match') {
     const s = (D.plans[UI.pendingPlan] || plan).sessions.find((x) => x.id === UI.pending);
     body = `<h2>${esc(s.name)} — ${esc(s.title)}</h2><label class="toggle"><span><b>Light version ${infoI('light')}</b><small>Fewer sets, some exercises left out</small></span><input type="checkbox" id="match-cb"></label>${infoPop('light')}
@@ -898,12 +899,12 @@ function importFile(ev) {
 /* ---------- boot ---------- */
 /* remember where we were, so a refresh (or the phone reloading the app) comes back to the same screen */
 const VIEW_KEY = 'peak.view.v1';
-const VIEW_STATE = ['view', 'prev', 'exId', 'exTab', 'exCat', 'wId', 'prTab', 'trTab', 'calMode', 'calMonth', 'calSel', 'anPeriod', 'metric', 'reKey', 'reHome', 'testCol'];
+const VIEW_STATE = ['view', 'prev', 'exId', 'exTab', 'exCat', 'wId', 'prTab', 'trTab', 'calMode', 'calMonth', 'calSel', 'anPeriod', 'metric', 'reKey', 'reHome', 'testCol', 'spPlan', 'spSession', 'spDate', 'spMatch'];
 function saveView() { try { const o = {}; VIEW_STATE.forEach((k) => { if (UI[k] != null) o[k] = UI[k]; }); sessionStorage.setItem(VIEW_KEY, JSON.stringify(o)); } catch (e) { /* storage unavailable */ } }
 function restoreView() {
   let o = null; try { o = JSON.parse(sessionStorage.getItem(VIEW_KEY) || 'null'); } catch (e) { o = null; }
   if (!o || !o.view) return;
-  const ok = { exercise: () => D.exercises[o.exId], workout: () => D.workouts.some((w) => w.id === o.wId), session: () => active(), 'routine-edit': () => typeof ROUTINES !== 'undefined' && ROUTINES[o.reKey], rpreview: () => false };
+  const ok = { exercise: () => D.exercises[o.exId], workout: () => D.workouts.some((w) => w.id === o.wId), session: () => active(), 'routine-edit': () => typeof ROUTINES !== 'undefined' && ROUTINES[o.reKey], rpreview: () => false, splan: () => D.plans[o.spPlan] && D.plans[o.spPlan].sessions.some((x) => x.id === o.spSession) };
   if (ok[o.view] && !ok[o.view]()) return;
   VIEW_STATE.forEach((k) => { if (o[k] != null) UI[k] = o[k]; });
 }
