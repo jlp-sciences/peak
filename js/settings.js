@@ -42,6 +42,7 @@ function settingsHTML() {
   const last = D.settings.lastExport ? 'Last backup ' + longDate(D.settings.lastExport) : 'No backup yet';
   return `<h2>Settings & data</h2>
     ${typeof avatarHTML === 'function' ? `<button class="list-btn acct-row" data-act="go" data-v="account">${avatarHTML(36)}<span><b>Account</b><small>${D.sync && D.sync.profile ? esc(D.sync.profile.email) : 'Sign in with Google'}</small></span></button>` : ''}
+    <button class="list-btn" data-act="pv-go"><span><b>Training plan</b><small>See every session, week by week · edit</small></span>${svg('chev', 18, 2)}</button>
     ${typeof routinesView === 'function' ? `<button class="list-btn" data-act="go" data-v="routines"><span><b>Routines</b><small>Change the routines for good</small></span>${svg('chev', 18, 2)}</button>` : ''}
 
     <div class="set-h">Appearance</div>

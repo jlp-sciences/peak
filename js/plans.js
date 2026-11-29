@@ -70,6 +70,7 @@ function planEditView() {
   return `<header class="top sess-top"><button class="icon-btn" aria-label="Back" data-act="pe-cancel">${svg('back')}</button>
       <div class="grow"><div class="strong">${pe.isNew ? 'New plan' : 'Edit plan'}</div><span class="muted sm">${pe.dirty ? 'Unsaved changes' : 'No changes'}</span></div>
       <button class="btn small primary" data-act="pe-save">Save plan</button></header>
+    ${typeof BUILT_IN_PLANS !== 'undefined' && BUILT_IN_PLANS.includes(d.id) ? '<p class="warn-note">Built-in plan: when a new version of the plan document is loaded, the changes made here are replaced by it.</p>' : ''}
     <section class="card">
       <label class="field">Plan name<input data-pf="name" value="${esc(d.name)}"></label>
       <div class="row between"><span><b>Weeks per cycle</b></span><div class="st-row"><button class="st-btn" aria-label="Fewer weeks" data-act="pe-weeks" data-d="-1">−</button><span class="st-val pe-num">${d.weeks}</span><button class="st-btn" aria-label="More weeks" data-act="pe-weeks" data-d="1">+</button></div></div>

@@ -1,7 +1,7 @@
 /* Peak — app logic (vanilla JS, no build step). */
 'use strict';
 
-const APP_VERSION = '1.18.1';
+const APP_VERSION = '1.19.0';
 const STORE_KEY = 'peak.v1';
 
 /* ---------- helpers ---------- */
@@ -489,7 +489,7 @@ function toast(msg) {
 }
 
 /* ---------- views ---------- */
-const navOn = (k) => UI.view === k || (k === 'exercises' && UI.view === 'exercise') || (k === 'today' && ['account', 'rpreview', 'routines', 'routine-edit', 'splan'].includes(UI.view)) || (k === 'calendar' && UI.view === 'workout');
+const navOn = (k) => UI.view === k || (k === 'exercises' && UI.view === 'exercise') || (k === 'today' && ['account', 'rpreview', 'routines', 'routine-edit', 'splan', 'planview'].includes(UI.view)) || (k === 'calendar' && UI.view === 'workout');
 function navHTML() {
   const items = [['today', 'Today'], ['calendar', 'Calendar'], ['progress', 'Progress'], ['exercises', 'Exercises'], ['analysis', 'Analysis'], ['body', 'Body']];
   return `<nav class="nav" aria-label="Main"><div class="nav-logo">${LOGO(34)}</div>${items.map(([k, l]) => `<button class="nav-btn${navOn(k) ? ' on' : ''}" data-act="go" data-v="${k}" ${navOn(k) ? 'aria-current="page"' : ''}>${svg(k, 24)}<span>${l}</span></button>`).join('')}</nav>`;
@@ -547,7 +547,7 @@ function viewToday() {
   <div class="today-grid">
     <div class="col">
       <section class="card">
-        <div class="row between"><div><span class="eyebrow">ACTIVE PLAN</span><div class="strong">${esc(plan.name)}</div></div><button class="btn small outline" data-act="sheet" data-v="plans">Change</button></div>
+        <div class="row between"><div><span class="eyebrow">ACTIVE PLAN</span><div class="strong">${esc(plan.name)}</div></div><div class="row gap-s"><button class="btn small outline" data-act="pv-go">View plan</button><button class="btn small outline" data-act="sheet" data-v="plans">Change</button></div></div>
         <div class="row between mt"><span class="strong sm2">Cycle ${esc(cyc.key)} · ${esc(cyc.name)}${isLightWeek(plan) ? ' · light + tests' : ''}</span><span class="muted sm">Week ${pr.week} of ${plan.weeks}</span></div>
         <div class="segs" style="grid-template-columns:repeat(${plan.weeks},1fr)">${segs}</div>
         <div class="week-grid">${chips}</div>
@@ -730,7 +730,7 @@ function sheetHTML() {
     const alts = ((typeof ALTS !== 'undefined' && ALTS[orig]) || []).filter(([id]) => D.exercises[id] && id !== (it && it.exId));
     if (it && it.replaced && D.exercises[it.replaced]) alts.unshift([it.replaced, 'back to the plan']);
     body = `<h2>Replace ${esc(ex ? ex.name : '')}</h2><p class="muted sm">Machine taken or missing equipment? Same movement, other equipment. Sets and reps stay; the plan itself is not changed.</p>
-      ${alts.map(([id, why]) => { const e = D.exercises[id]; return `<button class="list-btn" data-act="replace-with" data-v="${id}"><i class="dot" style="background:${CATS[e.cat]}"></i><span><b>${esc(e.name)}</b><small>${esc(why)} · ${esc(TYPES[e.type])}${e.uni ? ' · L/R' : ''}</small></span></button>`; }).join('') || '<p class="muted">No suggestion for this one.</p>'}
+      ${alts.map(([id, why]) => { const e = D.exercises[id]; return `<button class="list-btn" data-act="rpx-prev" data-v="${id}" data-why="${esc(why)}"><i class="dot" style="background:${CATS[e.cat]}"></i><span><b>${esc(e.name)}</b><small>${esc(why)} · ${esc(TYPES[e.type])}${e.uni ? ' · L/R' : ''}</small></span></button>`; }).join('') || '<p class="muted">No suggestion for this one.</p>'}
       <button class="btn outline" data-act="replace-other">Other exercise…</button>`;
   } else if (UI.sheet === 'pick') {
     body = `<h2>Sessions of this week</h2><p class="muted sm">Tap one to see it before starting.</p>${plan.sessions.map((s) => `<button class="list-btn" data-act="splan" data-s="${s.id}"><span><b>${esc(s.name)} — ${esc(s.title)}</b><small>${s.required ? 'Required' : 'Optional'}${pr.done[s.id] ? ' · done ✓' : ''}</small></span></button>`).join('')}`;
@@ -762,7 +762,7 @@ function sheetHTML() {
     const showCats = !q && !UI.pcat;
     body = `<h2>${UI.replaceMode ? 'Replace with…' : UI.pickPlan ? (UI.pickPlan.kind === 'change' ? 'Change to…' : 'Add to the plan') : 'Add exercise'}</h2><input class="search" type="search" placeholder="Search exercises" aria-label="Search exercises" data-in="pq" value="${esc(UI.pq)}">
       ${showCats ? `<div class="cat-grid">${Object.keys(CATS).filter((c) => counts[c]).map((c) => `<button class="cat-tile" style="--c:${CATS[c]}" data-act="pcat" data-v="${c}"><i class="dot" style="background:${CATS[c]}"></i><span><b>${c}</b><small>${counts[c]} exercise${counts[c] > 1 ? 's' : ''}</small></span></button>`).join('')}</div>` : `${!q ? `<button class="chip-btn back-cats" data-act="pcat" data-v="">${svg('back', 16)} All categories</button><span class="eyebrow"><i class="dot" style="background:${CATS[UI.pcat]}"></i> ${esc(UI.pcat)}</span>` : `<span class="eyebrow">${list.length} RESULT${list.length === 1 ? '' : 'S'}</span>`}
-      <div class="pick-list">${list.map((e) => `<button class="list-btn" data-act="${UI.pickPlan ? 'pe-pick' : 'addex'}" data-v="${e.id}"><i class="dot" style="background:${CATS[e.cat]}"></i><span><b>${esc(e.name)}</b><small>${esc(TYPES[e.type])}${e.uni ? ' · L/R' : ''}</small></span></button>`).join('') || '<p class="muted">No match.</p>'}</div>`}
+      <div class="pick-list">${list.map((e) => `<button class="list-btn" data-act="${UI.pickPlan ? 'pe-pick' : UI.replaceMode ? 'rpx-prev' : 'addex'}" data-v="${e.id}"><i class="dot" style="background:${CATS[e.cat]}"></i><span><b>${esc(e.name)}</b><small>${esc(TYPES[e.type])}${e.uni ? ' · L/R' : ''}</small></span></button>`).join('') || '<p class="muted">No match.</p>'}</div>`}
       <button class="btn outline" data-act="sheet" data-v="newex">${svg('plus', 18, 2)} New exercise</button>`;
   } else if (UI.sheet === 'newex') {
     body = `<h2>New exercise</h2>
@@ -872,7 +872,7 @@ document.addEventListener('click', (ev) => {
     }
     case 'rest-default': if (REST.exId && D.exercises[REST.exId]) { D.exercises[REST.exId].rest = REST.base; D.exercises[REST.exId].upd = Date.now(); save(); b.hidden = true; toast('New default rest for ' + D.exercises[REST.exId].name + ': ' + fmtT(REST.base)); } break;
     case 'pcat': UI.pcat = b.dataset.v || null; render(); break;
-    case 'replace-with': if (w) { replaceItem(w, w.cur, b.dataset.v); } UI.sheet = null; render(); break;
+    case 'replace-with': if (w) { replaceItem(w, w.cur, b.dataset.v); } UI.sheet = null; UI.replaceMode = false; render(); window.scrollTo(0, 0); break;
     case 'replace-other': UI.replaceMode = true; UI.pq = ''; UI.pcat = null; UI.sheet = 'picker'; render(); break;
     case 'addex': if (w && UI.replaceMode) { UI.replaceMode = false; replaceItem(w, w.cur, b.dataset.v); UI.sheet = null; render(); break; }
       if (w) { w.items.push({ exId: b.dataset.v, block: 'Added', presc: null }); w.cur = w.items.length - 1; UI.entry = null; UI.lastSet = null; save(); } UI.sheet = null; render(); break;
