@@ -469,11 +469,18 @@ function showNextPop() {
   const { x, level } = item;
   const metal = metalOf(level - 1, x.max); const col = MED[metal][0];
   const host = document.createElement('div'); host.className = 'award-pop'; host.setAttribute('role', 'dialog'); host.setAttribute('aria-label', 'Trophy unlocked');
-  host.innerHTML = `<div class="award-card" style="--m:${col}"><div class="award-face"><span class="pop-medal"><span class="rays" aria-hidden="true"></span>${medalSVG(x.t.fam === 'ultimate' ? 'Ultimate' : metal, x.t.fam === 'ultimate' ? 'crown' : iconOf(x.t), 108)}</span><span class="eyebrow">${x.t.fam === 'secret' ? 'SECRET TROPHY' : 'TROPHY UNLOCKED'}</span><h2>${esc(x.t.name)}</h2><p class="soft">${esc(x.t.cond)}</p><span class="tag" style="color:${col};border-color:${col}">${metal}${x.max > 1 ? ' · level ' + level + '/' + x.max : ''}</span><button class="btn primary big" data-pop="ok">Nice</button></div></div>${['Gold', 'Platinum', 'Diamond'].includes(metal) ? confettiHTML() : ''}`;
+  host.innerHTML = `<div class="award-card" style="--m:${col}"><div class="award-face"><span class="pop-medal"><span class="rays" aria-hidden="true"></span>${medalSVG(x.t.fam === 'ultimate' ? 'Ultimate' : metal, x.t.fam === 'ultimate' ? 'crown' : iconOf(x.t), 108)}</span><span class="eyebrow">${x.t.fam === 'secret' ? 'SECRET TROPHY' : 'TROPHY UNLOCKED'}</span><h2>${esc(x.t.name)}</h2><p class="soft">${esc(x.t.cond)}</p><span class="tag" style="color:${col};border-color:${col}">${metal}${x.max > 1 ? ' · level ' + level + '/' + x.max : ''}</span><button class="btn primary big" data-pop="ok">Nice</button><button class="btn ghost" data-pop="detail">See details</button></div></div>${['Gold', 'Platinum', 'Diamond'].includes(metal) ? confettiHTML() : ''}`;
   document.body.appendChild(host);
   try { if (navigator.vibrate) navigator.vibrate([20, 40, 30]); } catch (e) { /* no vibration */ }
-  host.addEventListener('click', (ev) => { if (ev.target.closest('[data-pop="ok"]') || ev.target === host) { host.classList.add('out'); setTimeout(() => { host.remove(); POP.open = false; showNextPop(); }, 220); } });
+  host.addEventListener('click', (ev) => {
+    // the medal, the name or "See details" open the trophy; "Nice" or a tap outside close
+    const detail = ev.target.closest('[data-pop="detail"], .pop-medal, .award-face h2');
+    if (detail) { host.remove(); POP.open = false; UI.trId = x.t.id; UI.sheet = 'trophy'; render(); const sh = document.querySelector('.sheet'); if (sh) sh.scrollTop = 0; return; }
+    if (ev.target.closest('[data-pop="ok"]') || ev.target === host) { host.classList.add('out'); setTimeout(() => { host.remove(); POP.open = false; showNextPop(); }, 220); }
+  });
 }
+/* other trophies waiting: shown once the detail sheet is closed */
+document.addEventListener('click', () => setTimeout(() => { if (!UI.sheet && !POP.open && POP.queue.length) showNextPop(); }, 350));
 function confettiHTML() {
   const cols = ['#5EA2FF', '#FF9E4A', '#F2C14E', '#4ADE80', '#F472B6'];
   return `<div class="confetti" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="left:${(i * 37) % 100}%;background:${cols[i % 5]};animation-delay:${(i % 7) * 60}ms;transform:rotate(${i * 47}deg)"></i>`).join('')}</div>`;

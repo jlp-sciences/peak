@@ -713,3 +713,4 @@ html, body { overscroll-behavior-y: none; }
 @keyframes sk-au { from { opacity: .45; transform: scaleY(.9); } to { opacity: .8; transform: scaleY(1.08) translateX(-6px); } }
 .sk-fogband { animation: drift 20s ease-in-out infinite alternate; }
 @media (prefers-reduced-motion: reduce) { .sk-star, .sk-cloud, .sk-rain, .sk-snow, .sk-aurora, .sk-fogband { animation: none; } }
+.award-face .pop-medal, .award-face h2 { cursor: pointer; }
