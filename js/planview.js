@@ -37,6 +37,7 @@ function planViewHTML() {
       <div class="row between"><div><span class="eyebrow">${isActive ? 'Active plan' : 'Plan'}</span><h2>${esc(plan.name)}</h2></div>${isActive ? '' : `<button class="btn small primary" data-act="setplan" data-v="${plan.id}">Make active</button>`}</div>
       <p class="soft sm">${plan.weeks > 1 ? plan.weeks + '-week cycles' : '1-week plan'}${plan.lightLast && plan.weeks > 1 ? ' · week ' + plan.weeks + ' is light: −1 set (min 2), −10 % load, jumps and med ball unchanged' : ''}</p>
       ${isActive ? `<p class="soft sm">Now: cycle ${esc(cur.key)} (${esc(cur.name)}) · week ${pr.week}${pr.round ? ' · round ' + pr.round : ''}</p>` : ''}
+      ${isActive && reqDone(plan, pr) ? `<button class="btn primary" data-act="week-complete">Complete week ${pr.week}</button>` : ''}
       ${plan.cycles.length > 1 ? `<span class="eyebrow">Cycle</span><div class="seg-ctl">${plan.cycles.map((c) => `<button class="${c.key === cyc.key ? 'on' : ''}" data-act="pv-cyc" data-v="${c.key}">${esc(c.key)}${cycHas(c.key) ? '' : ' · to come'}</button>`).join('')}</div>` : ''}
       ${plan.weeks > 1 ? `<span class="eyebrow">Week</span><div class="seg-ctl">${Array.from({ length: plan.weeks }, (_, i) => i + 1).map((k) => `<button class="${k === week ? 'on' : ''}" data-act="pv-week" data-v="${k}">${k}${plan.lightLast && k === plan.weeks ? ' · light' : ''}</button>`).join('')}</div>` : ''}
     </section>

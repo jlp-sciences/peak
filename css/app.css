@@ -754,3 +754,6 @@ html, body { overscroll-behavior-y: none; }
 .undo[hidden] { display: none; }
 .undo button { border: 0; background: transparent; color: var(--Lt); font-weight: 800; font-size: 15px; padding: 6px 10px; }
 html[data-mode="light"] .undo button { color: #8FC0FF; }
+.pop-why { margin: 0; padding: 8px 12px; border-radius: 12px; background: var(--card2); color: var(--soft); font-size: 13px; line-height: 1.4; text-align: center; }
+.tr-levels li { flex-wrap: wrap; }
+.lv-why { flex-basis: 100%; padding-left: 22px; color: var(--muted); font-size: 12px; line-height: 1.35; }

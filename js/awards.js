@@ -131,7 +131,7 @@ function careerStats(ws) {
   // daily mobility sessions are not sessions, but their sets count for Stretch Goals
   const mobSets = D.workouts.filter((w) => w.mob && w.end).flatMap((w) => w.sets.map((x) => w.date));
   if (mobSets.length) s.cat_Mobility = counter(sets.filter((x) => exOf(x).cat === 'Mobility').map((x) => x.date).concat(mobSets).sort());
-  s.records = counter(prs.map((p) => p.date));
+  s.records = counter(prs.map((p) => p.date)); s._prs = prs;
   const perW = {}; s.prByW = perW; prs.forEach((p) => { perW[p.wid] = (perW[p.wid] || 0) + 1; s.triple = s.triple || []; s.triple.push([p.date, perW[p.wid]]); }); s.triple = best(s.triple || []);
   const cats = CORE_CATS(); const seenC = new Set(); s.allRound = best(prs.filter((p) => cats.includes(p.cat)).map((p) => { seenC.add(p.cat); return [p.date, seenC.size]; }));
   s.allRoundNeed = cats.length;
@@ -469,7 +469,7 @@ function showNextPop() {
   const { x, level } = item;
   const metal = metalOf(level - 1, x.max); const col = MED[metal][0];
   const host = document.createElement('div'); host.className = 'award-pop'; host.setAttribute('role', 'dialog'); host.setAttribute('aria-label', 'Trophy unlocked');
-  host.innerHTML = `<div class="award-card" style="--m:${col}"><div class="award-face"><span class="pop-medal"><span class="rays" aria-hidden="true"></span>${medalSVG(x.t.fam === 'ultimate' ? 'Ultimate' : metal, x.t.fam === 'ultimate' ? 'crown' : iconOf(x.t), 108)}</span><span class="eyebrow">${x.t.fam === 'secret' ? 'SECRET TROPHY' : 'TROPHY UNLOCKED'}</span><h2>${esc(x.t.name)}</h2><p class="soft">${esc(x.t.cond)}</p><span class="tag" style="color:${col};border-color:${col}">${metal}${x.max > 1 ? ' · level ' + level + '/' + x.max : ''}</span><button class="btn primary big" data-pop="ok">Nice</button><button class="btn ghost" data-pop="detail">See details</button>${POP.queue.length ? `<p class="muted sm pop-more">${POP.queue.length} more · double-tap to skip them all</p>` : ''}</div></div>${['Gold', 'Platinum', 'Diamond'].includes(metal) ? confettiHTML() : ''}`;
+  host.innerHTML = `<div class="award-card" style="--m:${col}"><div class="award-face"><span class="pop-medal"><span class="rays" aria-hidden="true"></span>${medalSVG(x.t.fam === 'ultimate' ? 'Ultimate' : metal, x.t.fam === 'ultimate' ? 'crown' : iconOf(x.t), 108)}</span><span class="eyebrow">${x.t.fam === 'secret' ? 'SECRET TROPHY' : 'TROPHY UNLOCKED'}</span><h2>${esc(x.t.name)}</h2><p class="soft">${esc(x.t.cond)}</p>${typeof trophyWhy === 'function' && trophyWhy(x, level - 1) ? `<p class="pop-why">${trophyWhy(x, level - 1)}</p>` : ''}<span class="tag" style="color:${col};border-color:${col}">${metal}${x.max > 1 ? ' · level ' + level + '/' + x.max : ''}</span><button class="btn primary big" data-pop="ok">Nice</button><button class="btn ghost" data-pop="detail">See details</button>${POP.queue.length ? `<p class="muted sm pop-more">${POP.queue.length} more · double-tap to skip them all</p>` : ''}</div></div>${['Gold', 'Platinum', 'Diamond'].includes(metal) ? confettiHTML() : ''}`;
   document.body.appendChild(host);
   try { if (navigator.vibrate) navigator.vibrate([20, 40, 30]); } catch (e) { /* no vibration */ }
   host.addEventListener('click', (ev) => {
@@ -606,7 +606,7 @@ function trophySheet() {
   if (t.fam !== 'ultimate') {
     const many = x.max > 8; const show = many ? x.tiers.map((v, i) => i).filter((i) => i < x.level + 2 && (i >= x.level - 3 || i === 0)) : x.tiers.map((v, i) => i);
     levels = `<section class="card"><span class="eyebrow">LEVELS · ${x.level}/${x.max}</span><ul class="tr-levels">${show.map((i) => { const m = metalOf(i, x.max); const got = i < x.level;
-      return `<li class="${got ? 'got' : ''}"><span class="lv-dot" style="background:${got ? MED[m][0] : 'transparent'};border-color:${MED[m][0]}"></span><span class="grow">${m} · ${esc(t.fmt(x.tiers[i]))}</span><span class="muted sm">${got ? (x.dates[i] ? longDate(x.dates[i]) : 'unlocked') : 'locked'}</span></li>`; }).join('')}</ul>${many && show.length < x.max ? `<p class="muted sm">${x.max} levels in total.</p>` : ''}</section>`;
+      return `<li class="${got ? 'got' : ''}"><span class="lv-dot" style="background:${got ? MED[m][0] : 'transparent'};border-color:${MED[m][0]}"></span><span class="grow">${m} · ${esc(t.fmt(x.tiers[i]))}</span><span class="muted sm">${got ? (x.dates[i] ? longDate(x.dates[i]) : 'unlocked') : 'locked'}</span>${got && typeof trophyWhy === 'function' && trophyWhy(x, i) ? `<small class="lv-why">Unlocked by: ${trophyWhy(x, i)}</small>` : ''}</li>`; }).join('')}</ul>${many && show.length < x.max ? `<p class="muted sm">${x.max} levels in total.</p>` : ''}</section>`;
   } else {
     const left = A.list.filter((y) => y.t.fam !== 'ultimate' && (y.t.fam === 'goal' ? y.bestEver < y.max : y.level < y.max));
     levels = `<section class="card"><span class="eyebrow">STILL TO MAX · ${left.length}</span><ul class="tr-left">${left.map((y) => `<li><button class="linkish" data-act="tr-open" data-v="${y.t.id}">${y.t.fam === 'secret' && y.level === 0 ? '???' : esc(y.t.name)}</button><span class="muted sm">${y.t.fam === 'goal' ? y.bestEver : y.level}/${y.max}</span></li>`).join('')}</ul></section>`;

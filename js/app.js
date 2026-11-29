@@ -1,7 +1,7 @@
 /* Peak — app logic (vanilla JS, no build step). */
 'use strict';
 
-const APP_VERSION = '1.20.1';
+const APP_VERSION = '1.21.0';
 const STORE_KEY = 'peak.v1';
 
 /* ---------- helpers ---------- */
@@ -220,6 +220,13 @@ const active = () => (D.active ? D.workouts.find((w) => w.id === D.active) : nul
 
 function startWorkout(planId, sessionId, opts) {
   if (active()) { go('session'); return; }
+  if (planId && sessionId && !(opts && opts.force) && D.plans[planId] && !(opts && opts.date && opts.date !== iso())) {
+    const plan = D.plans[planId]; const pr = progOf(planId); const s = plan.sessions.find((x) => x.id === sessionId);
+    if (s && s.required && pr.done[sessionId] && reqDone(plan, pr)) {
+      ask('Complete week ' + pr.week + ' and start week ' + (pr.week >= plan.weeks ? 1 : pr.week + 1) + ' with ' + s.name + '?', 'Start next week', () => { completeWeek(planId, true); startWorkout(planId, sessionId, Object.assign({}, opts, { force: true })); });
+      return;
+    }
+  }
   const w = { id: uid(), date: (opts && opts.date) || iso(), start: Date.now(), end: null, sets: [], cur: 0, free: !planId };
   if (w.date !== iso()) w.late = true;
   if (planId) {
@@ -379,18 +386,29 @@ function finishWorkout() {
   }
   ask('Finish and save this session?', 'Finish', () => closeWorkout(w));
 }
+/* the week only moves on when asked (or by itself the next Monday): optional sessions can still be done */
+const reqDone = (plan, pr) => { const req = plan.sessions.filter((s) => s.required); return req.length > 0 && req.every((s) => pr.done[s.id]); };
+function completeWeek(planId, quiet) {
+  const plan = D.plans[planId]; if (!plan) return; const pr = progOf(planId);
+  pr.done = {}; pr.week += 1; pr.since = iso(); pr.round = (pr.round || 0) + 1; delete pr.reqAt;
+  if (pr.week > plan.weeks) { pr.week = 1; pr.cycle = (pr.cycle + 1) % plan.cycles.length; pr.csince = iso(); }
+  pr.upd = Date.now(); save();
+  if (!quiet) toast('Week complete — on to ' + cycleOf(plan).key + ' · week ' + pr.week);
+}
+function autoCompleteWeek(plan) {
+  const pr = progOf(plan.id); if (!reqDone(plan, pr)) return false;
+  if (!pr.reqAt) { pr.reqAt = iso(); return false; }
+  if (mondayOf(iso()) > mondayOf(pr.reqAt)) { completeWeek(plan.id, true); toast('Last week completed — on to week ' + progOf(plan.id).week); return true; }
+  return false;
+}
 function closeWorkout(w, quiet) {
   w.end = Date.now(); w.upd = w.end; w.pct = sessionPct(w).pct; D.active = null;
   if (w.planId) {
     const plan = D.plans[w.planId]; const pr = progOf(w.planId);
     if (pr.week === w.week) pr.done[w.sessionId] = true;
     pr.upd = Date.now();
-    const req = plan.sessions.filter((s) => s.required);
-    if (req.length && req.every((s) => pr.done[s.id])) {
-      pr.done = {}; pr.week += 1; pr.since = iso(); pr.round = (pr.round || 0) + 1;
-      if (pr.week > plan.weeks) { pr.week = 1; pr.cycle = (pr.cycle + 1) % plan.cycles.length; pr.csince = iso(); }
-      toast('Week complete — on to ' + cycleOf(plan).key + ' · week ' + pr.week);
-    } else toast('Session saved');
+    if (reqDone(plan, pr)) { pr.reqAt = pr.reqAt || iso(); toast('Required sessions done — complete the week when you are ready'); }
+    else toast('Session saved');
   } else toast('Session saved');
   save(); stopRest(); releaseWake();
   if (quiet) { go('today'); return; }
@@ -513,6 +531,7 @@ function refreshPlanDone(planId) {
 function viewToday() {
   const plan = activePlan(); const pr = progOf(plan.id); const cyc = cycleOf(plan); const w = active();
   if (refreshPlanDone(plan.id)) save();
+  if (!w && autoCompleteWeek(plan)) save();
   const segs = Array.from({ length: plan.weeks }, (_, i) => `<i class="seg${i + 1 < pr.week ? ' full' : i + 1 === pr.week ? ' cur' : ''}"></i>`).join('');
   const chips = plan.sessions.map((s) => {
     const done = !!pr.done[s.id];
@@ -526,7 +545,15 @@ function viewToday() {
     nextHTML = `<section class="card hero"><span class="eyebrow">IN PROGRESS</span><h2>${esc(w.name)}</h2><p class="muted">${doneN} of ${w.items.length} exercises · ${w.sets.length} sets</p><button class="btn primary big" data-act="go" data-v="session">Resume session</button></section>`;
   } else if (typeof plannedFor === 'function' && plannedFor(iso()).some((p) => !p.done)) {
     nextHTML = plannedHero(plannedFor(iso()).filter((p) => !p.done));
-  } else if (next) {
+  }
+  if (!w && reqDone(plan, pr)) {
+    const opt = plan.sessions.filter((s) => !s.required && !pr.done[s.id] && !(s.skipLight && isLightWeek(plan)));
+    const nextWk = pr.week >= plan.weeks ? 'cycle ' + plan.cycles[(pr.cycle + 1) % plan.cycles.length].key + ' · week 1' : 'week ' + (pr.week + 1);
+    nextHTML += `<section class="card hero wk-done"><span class="eyebrow">WEEK ${pr.week} · REQUIRED SESSIONS DONE ✓</span><h2>Nice week.</h2>
+      ${opt.length ? `<p class="muted">Still open this week, if you feel like it:</p><div class="wk-opt">${opt.map((s) => `<button class="list-btn" data-act="splan" data-s="${s.id}"><span><b>${esc(s.name)}${s.title ? ' — ' + esc(s.title) : ''}</b><small>Optional · ~${s.minutes || '?'} min</small></span>${svg('chev', 16, 2)}</button>`).join('')}</div>` : '<p class="muted">Every session of the week is done.</p>'}
+      <button class="btn primary big" data-act="week-complete">Complete the week → ${nextWk}</button>
+      <p class="muted sm">Otherwise it completes by itself next Monday.</p></section>`;
+  } else if (next && !nextHTML) {
     const items = buildItems(plan, next, {});
     const lefty = items.filter((it) => D.exercises[it.exId].uni).length;
     const { fallback } = tplFor(next, cyc.key);
@@ -874,6 +901,7 @@ document.addEventListener('click', (ev) => {
     }
     case 'rest-default': if (REST.exId && D.exercises[REST.exId]) { D.exercises[REST.exId].rest = REST.base; D.exercises[REST.exId].upd = Date.now(); save(); b.hidden = true; toast('New default rest for ' + D.exercises[REST.exId].name + ': ' + fmtT(REST.base)); } break;
     case 'pcat': UI.pcat = b.dataset.v || null; render(); break;
+    case 'week-complete': completeWeek(activePlan().id); render(); window.scrollTo(0, 0); break;
     case 'replace-with': if (w) { replaceItem(w, w.cur, b.dataset.v); } UI.sheet = null; UI.replaceMode = false; render(); window.scrollTo(0, 0); break;
     case 'replace-other': UI.replaceMode = true; UI.pq = ''; UI.pcat = null; UI.sheet = 'picker'; render(); break;
     case 'addex': if (w && UI.replaceMode) { UI.replaceMode = false; replaceItem(w, w.cur, b.dataset.v); UI.sheet = null; render(); break; }

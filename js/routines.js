@@ -205,8 +205,16 @@ function routineSheet() {
 }
 function mobSheet() {
   const nx = nextMob();
-  return `<h2>Daily mobility · 10 min</h2><p class="muted sm">Three routines take turns; the next one is highlighted.</p>
-    <div class="r-list">${Object.entries(DAILY_MOBS).map(([k, m]) => `<button class="cat-tile${k === nx ? ' on' : ''}" data-act="mob-start" data-v="${k}"><span><b>${k} · ${esc(m.name)}${k === nx ? ' <i class="tag">Up next</i>' : ''}</b><small>${esc(m.sub)} · ${m.items.map((i) => esc(D.exercises[i.ex] ? D.exercises[i.ex].name : i.ex)).join(', ')}</small></span>${svg('chev', 18, 2)}</button>`).join('')}</div>`;
+  return `<h2>Daily mobility · 10 min</h2><p class="muted sm">Three routines take turns; the next one is highlighted. Tap one to see it before starting.</p>
+    <div class="r-list">${Object.entries(DAILY_MOBS).map(([k, m]) => `<button class="cat-tile${k === nx ? ' on' : ''}" data-act="mob-prev" data-v="${k}"><span><b>${k} · ${esc(m.name)}${k === nx ? ' <i class="tag">Up next</i>' : ''}</b><small>${esc(m.sub)} · ${m.items.map((i) => esc(D.exercises[i.ex] ? D.exercises[i.ex].name : i.ex)).join(', ')}</small></span>${svg('chev', 18, 2)}</button>`).join('')}</div>`;
+}
+function mobPrevSheet() {
+  const k = UI.mobK || 'A'; const M = DAILY_MOBS[k] || DAILY_MOBS.A;
+  const items = M.items.map((it) => ({ exId: it.ex, presc: prescribe(it, 1, false, false) })).filter((x) => x.presc && D.exercises[x.exId]);
+  const secs = items.reduce((n, it) => n + (it.presc.t || 0) * ((it.presc.L || 0) + (it.presc.R || 0) || it.presc.sets || 1), 0);
+  return `<h2>${esc(k)} · ${esc(M.name)}</h2><p class="muted sm">${esc(M.sub || '')} · ${items.length} moves · ~${Math.max(1, Math.round(secs / 60))} min</p>
+    <section class="card sp-list">${items.map((it) => { const ex = D.exercises[it.exId]; return `<button class="sp-row" data-act="exinfo" data-v="${it.exId}"><i class="dot" style="background:${CATS[ex.cat]}"></i><span class="sp-txt"><b>${esc(ex.name)}</b><small>${esc(prescText(it.presc, ex))}${ex.uni ? ' · L/R' : ''}</small>${it.presc.cue ? `<em>${esc(it.presc.cue)}</em>` : ''}</span>${svg('chev', 16, 2)}</button>`; }).join('')}</section>
+    <div class="quick"><button class="btn outline" data-act="sheet" data-v="mob">Back</button><button class="btn primary" data-act="mob-start" data-v="${esc(k)}">${svg('play', 16, 2)} Start</button></div>`;
 }
 function startMob(k) {
   if (active()) { go('session'); return; }
@@ -220,6 +228,7 @@ const _extraSheetRoutines = typeof extraSheet === 'function' ? extraSheet : () =
 extraSheet = function (name) { // eslint-disable-line no-global-assign
   if (name === 'routine') return routineSheet();
   if (name === 'mob') return mobSheet();
+  if (name === 'mobprev') return mobPrevSheet();
   return _extraSheetRoutines(name);
 };
 document.addEventListener('click', (ev) => {
@@ -230,6 +239,7 @@ document.addEventListener('click', (ev) => {
     case 'r-dur': UI.rDur = Number(b.dataset.v); render(); break;
     case 'r-start': UI.sheet = null; startRoutine(b.dataset.v, UI.rDur || 60, !!UI.rHome); break;
     case 'mob-start': UI.sheet = null; startMob(b.dataset.v); break;
+    case 'mob-prev': UI.mobK = b.dataset.v; UI.sheet = 'mobprev'; render(); { const sh = document.querySelector('.sheet'); if (sh) sh.scrollTop = 0; } break;
     // preview
     case 'rp-back': UI.rDraft = null; go('today'); UI.sheet = 'routine'; render(); break;
     case 'rp-start': launchDraft(); break;
