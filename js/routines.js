@@ -87,11 +87,12 @@ function pickSlots(slots, n, used, last) {
 function doseFor(id, part, style) {
   const ex = D.exercises[id]; const d = (R_DOSE[style] || R_DOSE.strength)[part] || { s: 3, r: [8, 12] };
   const it = { ex: id, s: d.s };
-  if (part === 'warm') { it.s = 1; if (ex.type === 'time') it.t = ['easybike', 'easyrow', 'easyjog', 'jumprope'].includes(id) ? 180 : 45; else it.r = [10, 10]; return it; }
+  if (part === 'warm') { it.s = 1; if (ex.type === 'dist') { it.d = 10; return it; } if (ex.type === 'time' || ex.type === 'dt') it.t = ['easybike', 'easyrow', 'easyjog', 'jumprope'].includes(id) ? 180 : 45; else it.r = [10, 10]; return it; }
   if (part === 'stretch') { it.s = 1; if (ex.type === 'time') it.t = id === 'deadhang' ? 30 : 60; else it.r = [8, 8]; return it; }
   if (part === 'fin') it.s = 2;
   if (ex.type === 'time') it.t = ex.cat === 'Conditioning' ? 30 : 40;
-  else if (ex.type === 'wd') it.d = 30;
+  else if (ex.type === 'wd' || ex.type === 'dist') it.d = ex.type === 'dist' ? 10 : 30;
+  else if (ex.type === 'dt') it.t = 600;
   else if (ex.type === 'wt') it.t = 30;
   else it.r = part === 'fin' ? [10, 15] : d.r;
   return it;

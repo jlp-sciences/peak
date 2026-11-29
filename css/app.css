@@ -715,3 +715,4 @@ html, body { overscroll-behavior-y: none; }
 @media (prefers-reduced-motion: reduce) { .sk-star, .sk-cloud, .sk-rain, .sk-snow, .sk-aurora, .sk-fogband { animation: none; } }
 .award-face .pop-medal, .award-face h2 { cursor: pointer; }
 .pop-more { margin: 2px 0 0; text-align: center; }
+.pace-line { margin: 2px 0 0; text-align: center; font-family: var(--display); font-size: 20px; font-variant-numeric: tabular-nums; color: var(--Lt); }

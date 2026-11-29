@@ -393,15 +393,10 @@ const SEED_PLANS = [
         },
         {
          "ex": "lowshuffle",
+         "d": 10,
          "s": 2,
-         "r": [
-          1,
-          1
-         ],
-         "cue": "10 m · low stance, each way",
-         "match": {
-          "cue": "10 m"
-         }
+         "cue": "low stance, each way",
+         "match": {}
         }
        ]
       ],
@@ -422,17 +417,13 @@ const SEED_PLANS = [
         },
         {
          "ex": "shuffle",
+         "d": 5,
          "L": 3,
          "R": 3,
-         "r": [
-          1,
-          1
-         ],
-         "cue": "5 m each way · 2 shuffle steps then sprint; L = starting toward the left",
+         "cue": "2 shuffle steps then sprint; L = starting toward the left",
          "match": {
           "L": 2,
-          "R": 2,
-          "cue": "5 m each way"
+          "R": 2
          }
         },
         {
@@ -755,12 +746,8 @@ const SEED_PLANS = [
         },
         {
          "ex": "lowshuffle",
-         "s": 2,
-         "r": [
-          1,
-          1
-         ],
-         "cue": "10 m"
+         "d": 10,
+         "s": 2
         }
        ]
       ],
@@ -1090,12 +1077,8 @@ const SEED_PLANS = [
        [
         {
          "ex": "lowshuffle",
-         "s": 2,
-         "r": [
-          1,
-          1
-         ],
-         "cue": "10 m"
+         "d": 10,
+         "s": 2
         }
        ]
       ],
@@ -1112,13 +1095,9 @@ const SEED_PLANS = [
         },
         {
          "ex": "shuffle",
+         "d": 5,
          "L": 3,
-         "R": 3,
-         "r": [
-          1,
-          1
-         ],
-         "cue": "5 m each way"
+         "R": 3
         }
        ]
       ],

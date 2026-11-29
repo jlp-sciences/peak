@@ -17,9 +17,12 @@ const METRICS = {
   maxr: { label: 'Max reps', unit: 'reps', f: (ss) => Math.max(0, ...ss.map((s) => s.r || 0)) },
   totr: { label: 'Total reps', unit: 'reps', f: (ss) => ss.reduce((a, s) => a + (s.r || 0), 0) },
   maxt: { label: 'Max time', unit: 's', f: (ss) => Math.max(0, ...ss.map((s) => s.t || 0)) },
-  dist: { label: 'Max distance', unit: 'm', f: (ss) => Math.max(0, ...ss.map((s) => s.d || 0)) }
+  dist: { label: 'Max distance', unit: 'm', f: (ss) => Math.max(0, ...ss.map((s) => s.d || 0)) },
+  totd: { label: 'Total distance', unit: 'm', f: (ss) => ss.reduce((a, s) => a + (s.d || 0), 0) },
+  speed: { label: 'Best speed', unit: 'km/h', f: (ss) => Math.max(0, ...ss.map((s) => (s.d > 0 && s.t > 0 ? Math.round(s.d / s.t * 36) / 10 : 0))) },
+  tott: { label: 'Total time', unit: 's', f: (ss) => ss.reduce((a, s) => a + (s.t || 0), 0) }
 };
-const METRICS_BY_TYPE = { wr: ['e1rm', 'maxw', 'vol'], bwkg: ['maxr', 'added'], reps: ['maxr', 'totr'], time: ['maxt'], wd: ['maxw', 'dist'], wt: ['maxw', 'maxt'] };
+const METRICS_BY_TYPE = { wr: ['e1rm', 'maxw', 'vol'], bwkg: ['maxr', 'added'], reps: ['maxr', 'totr'], time: ['maxt'], wd: ['maxw', 'dist'], wt: ['maxw', 'maxt'], dist: ['dist', 'totd'], dt: ['totd', 'speed', 'tott'] };
 const primaryMetric = (ex) => METRICS_BY_TYPE[ex.type][0];
 
 /* per workout, per side values of a metric for one exercise */
@@ -144,7 +147,7 @@ function exDetail(ex) {
   const tabs = (hasGuide(ex.id) ? [['guide', 'Guide']] : []).concat([['history', 'History'], ['graph', 'Graph'], ['records', 'Records']]);
   if (!UI.exTab || (UI.exTab === 'guide' && !hasGuide(ex.id))) UI.exTab = 'history';
   let body = '';
-  const fmtSet = (s) => [s.w != null ? (ex.type === 'bwkg' ? (s.w ? 'BW+' + fmtW(s.w) : 'BW') : dbEach(ex) ? '2×' + fmtW(dispW(ex, s.w)) : fmtW(s.w)) : null, s.r != null ? s.r : null, s.t != null ? fmtT(s.t) : null, s.d != null ? s.d + ' m' : null].filter((x) => x != null).join(' × ');
+  const fmtSet = (s) => [s.w != null ? (ex.type === 'bwkg' ? (s.w ? 'BW+' + fmtW(s.w) : 'BW') : dbEach(ex) ? '2×' + fmtW(dispW(ex, s.w)) : fmtW(s.w)) : null, s.r != null ? s.r : null, s.t != null ? (ex.type === 'dt' ? fmtDur(s.t) : fmtT(s.t)) : null, s.d != null ? fmtDist(ex, s.d) : null, ex.type === 'dt' ? paceTxt(ex, s.d, s.t) || null : null].filter((x) => x != null).join(' × ');
   if (UI.exTab === 'guide') {
     body = guideHTML(ex.id);
   } else if (UI.exTab === 'history') {

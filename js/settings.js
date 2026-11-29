@@ -88,6 +88,12 @@ document.addEventListener('click', (ev) => {
     } else done();
   }
 });
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-act="ex-du"], [data-act="ex-pace"]'); if (!b) return;
+  const w = active(); const item = w && w.items[w.cur]; if (!item) return; const ex = D.exercises[item.exId];
+  if (b.dataset.act === 'ex-du') ex.du = b.dataset.v; else ex.pace = b.dataset.v;
+  ex.upd = Date.now(); save(); render();
+});
 document.addEventListener('input', (ev) => {
   const t = ev.target;
   if (t.dataset && t.dataset.range) {

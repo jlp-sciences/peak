@@ -13,7 +13,7 @@ const CATS = {
 
 const TYPES = {
   wr: 'Weight & reps', reps: 'Reps', time: 'Time', bwkg: 'Bodyweight + kg',
-  wd: 'Weight & distance', wt: 'Weight & time'
+  wd: 'Weight & distance', wt: 'Weight & time', dist: 'Distance', dt: 'Distance & time'
 };
 
 const EQUIP = { db: 'Dumbbells (2 kg steps)', bar: 'Barbell (2.5 kg)', cable: 'Cable / machine (2.5 kg)', mb: 'Med ball (1 kg)', bw: 'Bodyweight (+2 kg)', none: 'Other (1 kg)' };
@@ -41,7 +41,7 @@ const SEED_EXERCISES = [
   { id: 'cablerot', name: 'Standing cable rotation', cat: 'Core', type: 'wr', uni: true, equip: 'cable', rest: 60, ref: { date: '2026-07-13', text: 'Low Pulley Woodchops · 15 kg × 20 (L+R combined)', w: 15, r: 10 } },
   { id: 'pallof', name: 'Pallof press', cat: 'Core', type: 'wr', uni: true, equip: 'cable', rest: 60, ref: { date: '2026-11-11', text: '17.5 kg × 20, 20, 20 (L+R combined)', w: 17.5, r: 10 } },
   { id: 'switchjump', name: 'Split-stance switch jumps', cat: 'Power', type: 'reps', uni: false, equip: 'none', rest: 90 },
-  { id: 'shuffle', name: 'Shuffle → sprint', cat: 'Power', type: 'reps', uni: true, equip: 'none', rest: 90 },
+  { id: 'shuffle', name: 'Shuffle → sprint', cat: 'Power', type: 'dist', uni: true, equip: 'none', rest: 90 },
   { id: 'mbthrow', name: 'Med ball rotational throw', cat: 'Power', type: 'wr', uni: true, equip: 'mb', rest: 90, ref: { date: '2026-07-10', text: '8 kg × 8, 8, 8 (L+R combined)' } },
   { id: 'deadlift', name: 'Deadlift', cat: 'Legs', type: 'wr', uni: false, equip: 'bar', rest: 150, ref: { date: '2026-10-23', text: '120 kg × 4, 4, 4', w: 120, r: 4 } },
   { id: 'slrdl', name: 'Single-leg RDL', cat: 'Legs', type: 'wr', uni: true, equip: 'db', rest: 90, ref: { date: '2026-08-06', text: '20 kg × 24, 24, 20 (L+R combined)', w: 20, r: 12 } },
@@ -473,15 +473,10 @@ const SEED_PLANS = [
         },
         {
          "ex": "lowshuffle",
+         "d": 10,
          "s": 2,
-         "r": [
-          1,
-          1
-         ],
-         "cue": "10 m · low stance, each way",
-         "match": {
-          "cue": "10 m"
-         }
+         "cue": "low stance, each way",
+         "match": {}
         }
        ]
       ],
@@ -502,17 +497,13 @@ const SEED_PLANS = [
         },
         {
          "ex": "shuffle",
+         "d": 5,
          "L": 3,
          "R": 3,
-         "r": [
-          1,
-          1
-         ],
-         "cue": "5 m each way · 2 shuffle steps then sprint; L = starting toward the left",
+         "cue": "2 shuffle steps then sprint; L = starting toward the left",
          "match": {
           "L": 2,
-          "R": 2,
-          "cue": "5 m each way"
+          "R": 2
          }
         },
         {
@@ -835,12 +826,8 @@ const SEED_PLANS = [
         },
         {
          "ex": "lowshuffle",
-         "s": 2,
-         "r": [
-          1,
-          1
-         ],
-         "cue": "10 m"
+         "d": 10,
+         "s": 2
         }
        ]
       ],
@@ -1170,12 +1157,8 @@ const SEED_PLANS = [
        [
         {
          "ex": "lowshuffle",
-         "s": 2,
-         "r": [
-          1,
-          1
-         ],
-         "cue": "10 m"
+         "d": 10,
+         "s": 2
         }
        ]
       ],
@@ -1192,13 +1175,9 @@ const SEED_PLANS = [
         },
         {
          "ex": "shuffle",
+         "d": 5,
          "L": 3,
-         "R": 3,
-         "r": [
-          1,
-          1
-         ],
-         "cue": "5 m each way"
+         "R": 3
         }
        ]
       ],

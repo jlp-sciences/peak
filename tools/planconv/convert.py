@@ -72,6 +72,7 @@ def item(line, warn):
     if t == 'reps' and 'd' in it:  # distance on a reps exercise: 1 rep = the distance
         cue.insert(0, f"{it['d']} m" + (' each way' if 'L' in it else '')); it['r'] = [1, 1]; del it['d']
     if t == 'wd' and 'd' not in it: warn.append(ex + ': distance missing')
+    if t == 'dist' and 'd' not in it: warn.append(ex + ': distance missing')
     if cue: it['cue'] = ' · '.join(cue)
     for k in ('load',):
         if isinstance(it.get(k), dict): it[k] = {kk: (int(v) if float(v).is_integer() else v) for kk, v in it[k].items()}

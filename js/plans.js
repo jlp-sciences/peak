@@ -90,7 +90,7 @@ function planItemSheet() {
   const pe = PE(); const it = peItem(); if (!it) return '<p class="muted">Item not found.</p>';
   const ex = D.exercises[it.ex] || { name: it.ex, type: 'wr', uni: false };
   const d = pe.draft; const s = d.sessions[pe.item.s];
-  const hasR = ['wr', 'bwkg', 'reps'].includes(ex.type), hasT = ['time', 'wt'].includes(ex.type), hasD = ex.type === 'wd', hasW = ['wr', 'wd', 'wt'].includes(ex.type);
+  const hasR = ['wr', 'bwkg', 'reps'].includes(ex.type), hasT = ['time', 'wt', 'dt'].includes(ex.type), hasD = ['wd', 'dist', 'dt'].includes(ex.type), hasW = ['wr', 'wd', 'wt'].includes(ex.type);
   const sets = ex.uni ? `<div class="pe-grid">${numIn('pi-L', 'Left sets', it.L != null ? it.L : it.s)}${numIn('pi-R', 'Right sets', it.R != null ? it.R : it.s)}</div>`
     : numIn('pi-s', 'Sets', it.s != null ? it.s : (it.sw ? it.sw[1] : ''));
   const weeks = Array.from({ length: d.weeks }, (_, i) => i + 1);
@@ -168,7 +168,8 @@ function pePicked(exId) {
     const it = ex && ex.uni ? { ex: exId, L: 3, R: 3 } : { ex: exId, s: 3 };
     if (ex && ['wr', 'bwkg', 'reps'].includes(ex.type)) it.r = [8, 10];
     if (ex && ['time', 'wt'].includes(ex.type)) it.t = 30;
-    if (ex && ex.type === 'wd') it.d = 30;
+    if (ex && ex.type === 'dt') it.t = 600;
+    if (ex && ['wd', 'dist'].includes(ex.type)) it.d = 30;
     list.push(it); pe.item = { s: mode.s, b: mode.b, i: list.length - 1 }; UI.sheet = 'pe-item';
   }
   peDirty(); render();

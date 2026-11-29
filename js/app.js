@@ -1,7 +1,7 @@
 /* Peak — app logic (vanilla JS, no build step). */
 'use strict';
 
-const APP_VERSION = '1.16.4';
+const APP_VERSION = '1.17.0';
 const STORE_KEY = 'peak.v1';
 
 /* ---------- helpers ---------- */
@@ -48,13 +48,18 @@ function seed() {
   const ex = {}; SEED_EXERCISES.forEach((e) => { ex[e.id] = JSON.parse(JSON.stringify(e)); });
   const plans = {}; SEED_PLANS.forEach((p) => { plans[p.id] = JSON.parse(JSON.stringify(p)); });
   const progress = {}; Object.keys(plans).forEach((id) => { progress[id] = { cycle: 0, week: 1, done: {}, since: iso(), csince: iso() }; });
-  return { v: 1, created: Date.now(), settings: { activePlan: 'tt-season', sound: true, vibrate: true, goalWeight: 76, planV2: true, warmupV2: true, planDoc: typeof PLAN_DOC !== 'undefined' ? PLAN_DOC : null }, exercises: ex, plans, progress, workouts: [], runs: {}, body: { measures: [], tests: [] }, active: null };
+  return { v: 1, created: Date.now(), settings: { activePlan: 'tt-season', sound: true, vibrate: true, goalWeight: 76, planV2: true, warmupV2: true, typesV3: true, planDoc: typeof PLAN_DOC !== 'undefined' ? PLAN_DOC : null }, exercises: ex, plans, progress, workouts: [], runs: {}, body: { measures: [], tests: [] }, active: null };
 }
 function load() {
   try { D = JSON.parse(localStorage.getItem(STORE_KEY)); } catch (e) { D = null; }
   if (!D || D.v !== 1) { D = seed(); D._seeded = true; save(); return; }
   // add seed exercises / plans that appeared in a newer version, without touching user edits
   SEED_EXERCISES.forEach((e) => { if (!D.exercises[e.id]) D.exercises[e.id] = JSON.parse(JSON.stringify(e)); });
+  // Nov 2026: bike / rowing logged as distance & time, shuffles as distance
+  if (!D.settings.typesV3) {
+    [['easybike', 'dt', 'time'], ['easyrow', 'dt', 'time'], ['lowshuffle', 'dist', 'reps'], ['shuffle', 'dist', 'reps']].forEach(([id, to, from]) => { const e = D.exercises[id]; if (e && e.type === from) { e.type = to; e.upd = Date.now(); } });
+    D.settings.typesV3 = true;
+  }
   SEED_PLANS.forEach((p) => { if (!D.plans[p.id] && !(D.settings.removedPlans || []).includes(p.id)) { D.plans[p.id] = JSON.parse(JSON.stringify(p)); D.progress[p.id] = { cycle: 0, week: 1, done: {} }; } });
   // a new plan document: the built-in plans are replaced, progress (cycle, week, ticks) is kept
   if (typeof PLAN_DOC !== 'undefined' && D.settings.planDoc !== PLAN_DOC) {
@@ -123,14 +128,32 @@ function buildItems(plan, session, opts) {
 }
 
 function prescShort(p, ex) { const t = prescText(p, ex); const i = t.indexOf('rest '); return (i <= 0 ? (p ? t : '') : t.slice(0, i - 3)); }
+/* ---------- distance & time ---------- */
+const HAS_T = ['time', 'wt', 'dt'], HAS_D = ['wd', 'dist', 'dt'];
+const distUnit = (ex) => ex.du || (ex.type === 'dt' && paceMode(ex) !== '500' ? 'km' : 'm');
+const paceMode = (ex) => ex.pace || (/row|ski/i.test(ex.id + ex.name) ? '500' : /bike|cycl/i.test(ex.id + ex.name) ? 'kmh' : 'km');
+const fmtKm = (m) => String(Math.round(m / 10) / 100);
+const fmtDist = (ex, m) => (m == null ? '' : distUnit(ex) === 'km' ? fmtKm(m) + ' km' : Math.round(m) + ' m');
+const fmtDur = (s) => { s = Math.round(s || 0); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
+function parseDur(v) { // "25", "25:30", "1:05:00" → seconds ("25" alone = minutes)
+  const p = String(v).trim().replace(',', '.').split(/[:h']/).filter((x) => x !== '').map(Number); if (!p.length || p.some(isNaN)) return 0;
+  return p.length === 1 ? Math.round(p[0] * 60) : p.length === 2 ? Math.round(p[0] * 60 + p[1]) : Math.round(p[0] * 3600 + p[1] * 60 + p[2]);
+}
+function paceTxt(ex, d, t) {
+  if (!(d > 0) || !(t > 0)) return '';
+  const mode = paceMode(ex);
+  if (mode === 'kmh') return (Math.round((d / 1000) / (t / 3600) * 10) / 10) + ' km/h';
+  if (mode === '500') { const p = t / (d / 500); return Math.floor(p / 60) + ':' + (p % 60).toFixed(1).padStart(4, '0') + ' /500 m'; }
+  const p = Math.round(t / (d / 1000)); return Math.floor(p / 60) + ':' + String(p % 60).padStart(2, '0') + ' /km';
+}
 function prescText(p, ex) {
   const parts = [];
   if (p) {
     if (ex.uni && p.L != null) parts.push(p.L + ' L / ' + p.R + ' R');
     else if (p.sets) parts.push(p.sets + ' sets');
     if (p.rmin != null) parts.push((p.rmin === p.rmax ? p.rmin : p.rmin + '–' + p.rmax) + ' reps');
-    if (p.t) parts.push(fmtT(p.t));
-    if (p.d) parts.push(p.d + ' m');
+    if (p.t) parts.push(ex.type === 'dt' ? fmtDur(p.t) : fmtT(p.t));
+    if (p.d) parts.push(fmtDist(ex, p.d));
     if (p.loadTxt) parts.push(p.loadTxt);
     else if (p.load != null && ex.type !== 'bwkg') parts.push(fmtW(p.load) + ' kg');
   }
@@ -220,8 +243,8 @@ function ensureRows(w, item) {
   if (item.rows) return item.rows;
   const ex = D.exercises[item.exId]; const p = item.presc || {};
   const sug = suggestion(item.exId, p, w.id);
-  const base = { w: sug ? sug.w : 0, r: p.rmax || p.rmin || 8, t: p.t || (ex.ref && ex.ref.t) || 30, d: p.d || 20 };
-  const rows = setsOf(w, item.exId).map((s) => ({ id: s.id, side: s.side, w: s.w, r: s.r, t: s.t, d: s.d, done: true }));
+  const base = { w: sug ? sug.w : 0, r: p.rmax || p.rmin || 8, t: p.t || (ex.ref && ex.ref.t) || (ex.type === 'dt' ? 600 : 30), d: p.d || (ex.type === 'dt' ? 0 : 20) };
+  const rows = setsOf(w, item.exId).map((s) => ({ id: s.id, side: s.side, w: s.w, r: s.r, t: s.t, d: s.d, hr: s.hr, done: true }));
   const mk = (side) => ({ id: uid(), side, w: base.w, r: base.r, t: base.t, d: base.d, done: false });
   const t = itemTargets(item);
   if (ex.uni) {
@@ -273,8 +296,9 @@ function setFromRow(ex, row) {
   const s = { id: row.id, exId: ex.id, side: ex.uni ? row.side : null, ts: Date.now() };
   if (['wr', 'bwkg', 'wd', 'wt'].includes(ex.type)) s.w = Number(row.w) || 0;
   if (['wr', 'bwkg', 'reps'].includes(ex.type)) s.r = Number(row.r) || 0;
-  if (['time', 'wt'].includes(ex.type)) s.t = Number(row.t) || 0;
-  if (ex.type === 'wd') s.d = Number(row.d) || 0;
+  if (HAS_T.includes(ex.type)) s.t = Number(row.t) || 0;
+  if (HAS_D.includes(ex.type)) s.d = Number(row.d) || 0;
+  if (ex.type === 'dt') { if (Number(row.hr) > 0) s.hr = Number(row.hr); else delete s.hr; }
   if (row.note) s.note = row.note;
   return s;
 }
@@ -331,11 +355,11 @@ function replaceItem(w, i, newId) {
   const p = Object.assign({}, it.presc || {}); delete p.load; delete p.loadTxt; p.ex = newId;
   if (nx.uni && !oldEx.uni && p.sets) { p.L = p.sets; p.R = p.sets; delete p.sets; }
   if (!nx.uni && oldEx.uni && p.L != null) { p.sets = p.L; delete p.L; delete p.R; }
-  if (['time', 'wt'].includes(nx.type) && !p.t) p.t = 30;
+  if (HAS_T.includes(nx.type) && !p.t) p.t = nx.type === 'dt' ? 600 : 30;
   if (['wr', 'bwkg', 'reps'].includes(nx.type) && p.rmin == null) { p.rmin = 8; p.rmax = 10; }
-  if (nx.type === 'wd' && !p.d) p.d = 30;
-  if (!['time', 'wt'].includes(nx.type)) delete p.t;
-  if (nx.type !== 'wd') delete p.d;
+  if (HAS_D.includes(nx.type) && !p.d) p.d = nx.type === 'dt' ? 0 : 30;
+  if (!HAS_T.includes(nx.type)) delete p.t;
+  if (!HAS_D.includes(nx.type)) delete p.d;
   w.items[i] = { exId: newId, block: it.block, presc: it.presc ? p : null, replaced: it.replaced || it.exId };
   UI.entry = null; UI.lastSet = null; save(); toast(oldEx.name + ' → ' + nx.name);
 }
@@ -555,8 +579,9 @@ function entryHTML(w, item) {
     if (['wr', 'wd', 'wt'].includes(ex.type)) fields += step(isPair(ex) ? (dbEach(ex) ? 'Each dumbbell' : 'Both dumbbells') : 'Weight', 'w', fmtW(dispW(ex, row.w)), isPair(ex) ? (dbEach(ex) ? 'kg each' : 'kg total') : 'kg', inc, inc);
     if (ex.type === 'bwkg') fields += step('Added', 'w', fmtW(row.w), row.w ? 'kg' : 'kg · BW', inc, inc);
     if (['wr', 'bwkg', 'reps'].includes(ex.type)) fields += step('Reps', 'r', row.r, 'reps', 1, 1);
-    if (['time', 'wt'].includes(ex.type)) { const st = row.t >= 300 ? 60 : 5; fields += step('Time', 't', row.t, 's', st, st); }
-    if (ex.type === 'wd') fields += step('Distance', 'd', row.d, 'm', 5, 5);
+    if (HAS_D.includes(ex.type)) fields += distUnit(ex) === 'km' ? step('Distance', 'dk', fmtKm(row.d || 0), 'km', 0.1, 0.1) : step('Distance', 'd', row.d, 'm', ex.type === 'dt' ? 50 : 5, ex.type === 'dt' ? 50 : 5);
+    if (ex.type === 'dt') fields += step('Time', 'tm', fmtDur(row.t), 'min:s', 30, 30) + step('Avg HR', 'hr', row.hr || '', 'bpm', 1, 1);
+    else if (HAS_T.includes(ex.type)) { const st = row.t >= 300 ? 60 : 5; fields += step('Time', 't', row.t, 's', st, st); }
   }
   const rows = ensureRows(w, item);
   const idx = row ? rows.filter((r) => r.side === row.side).indexOf(row) + 1 : 0;
@@ -572,6 +597,9 @@ function entryHTML(w, item) {
     ${row ? `<span class="eyebrow">EDITING SET ${idx}${row.side ? ' · ' + row.side : ''}${row.done ? ' · DONE' : ''}</span>` : ''}
     <div class="fields">${fields}</div>
     ${typeof holdBtn === 'function' ? holdBtn(w, item, ex, row) : ''}
+    ${row && ex.type === 'dt' && paceTxt(ex, row.d, row.t) ? `<p class="pace-line">${esc(paceTxt(ex, row.d, row.t))}</p>` : ''}
+    ${row && (ex.type === 'dt' || ex.type === 'dist') ? `<div class="seg-ctl dbm" role="group" aria-label="Distance unit">${[['m', 'Metres'], ['km', 'Kilometres']].map(([v, l]) => `<button class="${distUnit(ex) === v ? 'on' : ''}" data-act="ex-du" data-v="${v}">${l}</button>`).join('')}</div>` : ''}
+    ${row && ex.type === 'dt' ? `<div class="seg-ctl dbm" role="group" aria-label="Pace shown as">${[['km', 'min/km'], ['kmh', 'km/h'], ['500', '/500 m']].map(([v, l]) => `<button class="${paceMode(ex) === v ? 'on' : ''}" data-act="ex-pace" data-v="${v}">${l}</button>`).join('')}</div>` : ''}
     ${row && isPair(ex) && ['wr', 'wd', 'wt'].includes(ex.type) ? `<div class="seg-ctl dbm" role="group" aria-label="How the weight is logged">${[['total', 'Total of both'], ['each', 'Each dumbbell']].map(([v, l]) => `<button class="${dbmOf(ex) === v ? 'on' : ''}" aria-pressed="${dbmOf(ex) === v}" data-act="dbm" data-v="${v}">${l}</button>`).join('')}</div>` : ''}
     ${ex.uni && row ? `<div class="sides" role="group" aria-label="Side of this set">
       <button class="side L${row.side === 'L' ? ' on' : ''}" aria-pressed="${row.side === 'L'}" data-act="side" data-v="L">L · Left</button>
@@ -586,7 +614,7 @@ function setRowsHTML(w, item) {
   const counter = { L: 0, R: 0, x: 0 };
   return rows.map((r) => {
     const k = r.side || 'x'; counter[k] += 1;
-    const val = [['wr', 'wd', 'wt'].includes(ex.type) ? wTxt(ex, r.w) : ex.type === 'bwkg' ? (r.w ? 'BW+' + fmtW(r.w) : 'BW') : '', ['wr', 'bwkg', 'reps'].includes(ex.type) ? r.r + ' reps' : '', ['time', 'wt'].includes(ex.type) ? fmtT(r.t) : '', ex.type === 'wd' ? r.d + ' m' : ''].filter(Boolean).join(' × ');
+    const val = [['wr', 'wd', 'wt'].includes(ex.type) ? wTxt(ex, r.w) : ex.type === 'bwkg' ? (r.w ? 'BW+' + fmtW(r.w) : 'BW') : '', ['wr', 'bwkg', 'reps'].includes(ex.type) ? r.r + ' reps' : '', ['time', 'wt'].includes(ex.type) ? fmtT(r.t) : '', HAS_D.includes(ex.type) ? fmtDist(ex, r.d) : '', ex.type === 'dt' ? fmtDur(r.t) : ''].filter(Boolean).join(ex.type === 'dt' ? ' · ' : ' × ');
     const s = r.done && w.sets.find((x) => x.id === r.id);
     const label = 'Set ' + counter[k] + (r.side ? ' ' + (r.side === 'L' ? 'left' : 'right') : '');
     return `<div class="set-row${r.done ? ' done' : ''}${sel && sel.id === r.id ? ' sel' : ''}">
@@ -822,6 +850,8 @@ document.addEventListener('click', (ev) => {
     case 'dbm': if (w) { const ex = D.exercises[w.items[w.cur].exId]; ex.dbm = b.dataset.v === 'each' ? 'each' : 'total'; ex.upd = Date.now(); save(); render(); } break;
     case 'step': if (w) {
       const item = w.items[w.cur]; const ex = D.exercises[item.exId]; const row = selectedRow(w, item); const k = b.dataset.k;
+      if (k === 'dk') { editRow(w, item, 'd', Math.max(0, Math.round((Number(row.d) || 0) + Number(b.dataset.d) * 1000))); break; }
+      if (k === 'tm') { editRow(w, item, 't', Math.max(0, (Number(row.t) || 0) + Number(b.dataset.d))); break; }
       let v = (Number(row[k]) || 0) + Number(b.dataset.d) * (k === 'w' && dbEach(ex) ? 2 : 1);
       if (k === 'w') v = dbEach(ex) ? Math.max(0, Math.round(v * 2) / 2) : roundTo(Math.max(0, v), ex.equip);
       editRow(w, item, k, Math.max(0, Math.round(v * 10) / 10));
@@ -870,6 +900,7 @@ document.addEventListener('click', (ev) => {
 });
 document.addEventListener('change', (ev) => {
   const t = ev.target;
+  if (t.dataset && (t.dataset.in === 'dk' || t.dataset.in === 'tm')) { const w = active(); if (w && w.items[w.cur]) { if (t.dataset.in === 'dk') editRow(w, w.items[w.cur], 'd', Math.round(Math.max(0, Number(String(t.value).replace(',', '.')) || 0) * 1000)); else editRow(w, w.items[w.cur], 't', parseDur(t.value)); } return; }
   if (t.dataset && t.dataset.in && t.dataset.in !== 'pq' && t.dataset.in !== 'exq') { const w = active(); if (w && w.items[w.cur]) { const v = Math.max(0, Number(String(t.value).replace(',', '.')) || 0); editRow(w, w.items[w.cur], t.dataset.in, t.dataset.in === 'w' && dbEach(D.exercises[w.items[w.cur].exId]) ? v * 2 : v); } }
   if (t.dataset && t.dataset.set) { D.settings[t.dataset.set] = t.checked; save(); }
 });
