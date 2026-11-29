@@ -78,8 +78,8 @@ const SEED_EXERCISES = [
   { id: 'rowsprint', name: 'Rower sprints', cat: 'Conditioning', type: 'time', uni: false, equip: 'none', rest: 50 }
 ];
 
-/* Built from the plan document (plan conversation, 2026-11-28) with tools/planconv — do not edit by hand, re-import the plan instead. */
-const PLAN_DOC = "2026-11-28";
+/* Built from the plan document (plan conversation, 2026-11-29) with tools/planconv — do not edit by hand, re-import the plan instead. */
+const PLAN_DOC = "2026-11-29";
 const SEED_PLANS = [
  {
   "id": "tt-season",
@@ -126,8 +126,8 @@ const SEED_PLANS = [
           12
          ],
          "L": 2,
-         "R": 1,
-         "cue": "left first, 2 s squeeze at the top"
+         "R": 2,
+         "cue": "2 s squeeze at the top"
         },
         {
          "ex": "bandwalk",
@@ -156,7 +156,7 @@ const SEED_PLANS = [
           4
          ],
          "L": 3,
-         "R": 2,
+         "R": 3,
          "cue": "land low, stick 2 s, knee stays out"
         }
        ]
@@ -200,10 +200,11 @@ const SEED_PLANS = [
          "ex": "suitcase",
          "d": 20,
          "L": 3,
-         "R": 2,
+         "R": 3,
          "cue": "done during back squat rest; one heavy dumbbell, stay tall, no leaning",
          "w4": {
-          "L": 2
+          "L": 2,
+          "R": 2
          }
         }
        ]
@@ -264,7 +265,7 @@ const SEED_PLANS = [
     "name": "Gym 2",
     "title": "Upper body & rotational power",
     "required": true,
-    "minutes": 57,
+    "minutes": 58,
     "tpl": {
      "A": [
       [
@@ -312,9 +313,9 @@ const SEED_PLANS = [
           5
          ],
          "L": 3,
-         "R": 2,
+         "R": 3,
          "load": 4,
-         "cue": "from TT stance against a wall; L = throws from the left hip; hips start, arms finish"
+         "cue": "from TT stance against a wall; hips start, arms finish"
         }
        ]
       ],
@@ -396,19 +397,21 @@ const SEED_PLANS = [
           8
          ],
          "L": 3,
-         "R": 2,
+         "R": 3,
          "cue": "superset with side plank; from TT stance, hips lead, arms stay long",
          "w4": {
-          "L": 2
+          "L": 2,
+          "R": 2
          }
         },
         {
          "ex": "sideplank",
          "t": 30,
          "L": 3,
-         "R": 2,
+         "R": 3,
          "w4": {
-          "L": 2
+          "L": 2,
+          "R": 2
          }
         }
        ]
@@ -432,8 +435,7 @@ const SEED_PLANS = [
          "ex": "sleeper",
          "t": 60,
          "L": 1,
-         "R": 2,
-         "cue": "playing shoulder gets the extra set"
+         "R": 1
         }
        ]
       ]
@@ -445,7 +447,7 @@ const SEED_PLANS = [
     "name": "Gym 3",
     "title": "Power & agility",
     "required": true,
-    "minutes": 50,
+    "minutes": 52,
     "tpl": {
      "A": [
       [
@@ -501,7 +503,7 @@ const SEED_PLANS = [
         {
          "ex": "shuffle",
          "L": 3,
-         "R": 2,
+         "R": 3,
          "r": [
           1,
           1
@@ -509,7 +511,7 @@ const SEED_PLANS = [
          "cue": "5 m each way · 2 shuffle steps then sprint; L = starting toward the left",
          "match": {
           "L": 2,
-          "R": 1,
+          "R": 2,
           "cue": "5 m each way"
          }
         },
@@ -520,12 +522,12 @@ const SEED_PLANS = [
           4
          ],
          "L": 3,
-         "R": 2,
+         "R": 3,
          "load": 3,
          "cue": "pure speed, hips first",
          "match": {
           "L": 2,
-          "R": 1
+          "R": 2
          }
         }
        ]
@@ -585,13 +587,14 @@ const SEED_PLANS = [
          ],
          "L": 3,
          "R": 2,
-         "cue": "superset with cable row; slow down, fast up",
+         "cue": "superset with cable row; one dumbbell, slow down, fast up",
          "w4": {
           "L": 2
          },
          "match": {
           "L": 2,
-          "R": 1
+          "R": 1,
+          "cue": "one dumbbell"
          }
         },
         {
@@ -663,7 +666,7 @@ const SEED_PLANS = [
     "name": "Gym 4",
     "title": "Upper body & missing areas",
     "required": false,
-    "minutes": 35,
+    "minutes": 36,
     "tpl": {
      "A": [
       [
@@ -761,10 +764,11 @@ const SEED_PLANS = [
          "ex": "copenhagen",
          "t": 20,
          "L": 3,
-         "R": 2,
+         "R": 3,
          "cue": "superset with calf raise; start with knee support, not the day before a match the first weeks",
          "w4": {
-          "L": 2
+          "L": 2,
+          "R": 2
          }
         },
         {
@@ -775,7 +779,7 @@ const SEED_PLANS = [
          ],
          "L": 3,
          "R": 2,
-         "cue": "full range, 1 s pause at the top",
+         "cue": "holding one dumbbell, full range, 1 s pause at the top",
          "w4": {
           "L": 2
          }
@@ -795,7 +799,7 @@ const SEED_PLANS = [
          "ex": "sleeper",
          "t": 60,
          "L": 1,
-         "R": 2
+         "R": 1
         }
        ]
       ]
@@ -846,7 +850,7 @@ const SEED_PLANS = [
         {
          "ex": "shuttle",
          "t": 240,
-         "cue": "after a free Saturday; each game = 8 × (10 s on / 20 s off) between cones 3 m apart, touch the floor at the left cone; 2 min rest; week 1: 3 games, week 2: 4, week 3: 5, week 4: 2",
+         "cue": "after a free Saturday; each game = 8 × (10 s on / 20 s off) between cones 3 m apart, touch the floor at each cone; 2 min rest; week 1: 3 games, week 2: 4, week 3: 5, week 4: 2",
          "sw": {
           "1": 3,
           "2": 4,
@@ -923,7 +927,7 @@ const SEED_PLANS = [
     "name": "Out A",
     "title": "Legs & spring",
     "required": true,
-    "minutes": 35,
+    "minutes": 38,
     "tpl": {
      "A": [
       [
@@ -936,7 +940,7 @@ const SEED_PLANS = [
           12
          ],
          "L": 2,
-         "R": 1
+         "R": 2
         }
        ]
       ],
@@ -955,7 +959,7 @@ const SEED_PLANS = [
           4
          ],
          "L": 3,
-         "R": 2
+         "R": 3
         }
        ]
       ],
@@ -992,10 +996,11 @@ const SEED_PLANS = [
          "ex": "splithold",
          "t": 30,
          "L": 3,
-         "R": 2,
+         "R": 3,
          "cue": "at TT stance depth",
          "w4": {
-          "L": 2
+          "L": 2,
+          "R": 2
          }
         }
        ]
@@ -1007,9 +1012,10 @@ const SEED_PLANS = [
          "ex": "sideplank",
          "t": 30,
          "L": 3,
-         "R": 2,
+         "R": 3,
          "w4": {
-          "L": 2
+          "L": 2,
+          "R": 2
          }
         }
        ]
@@ -1033,7 +1039,7 @@ const SEED_PLANS = [
     "name": "Out B",
     "title": "Upper body & rotation",
     "required": true,
-    "minutes": 35,
+    "minutes": 36,
     "tpl": {
      "A": [
       [
@@ -1128,10 +1134,11 @@ const SEED_PLANS = [
           10
          ],
          "L": 3,
-         "R": 2,
+         "R": 3,
          "cue": "hips lead",
          "w4": {
-          "L": 2
+          "L": 2,
+          "R": 2
          }
         }
        ]
@@ -1186,7 +1193,7 @@ const SEED_PLANS = [
         {
          "ex": "shuffle",
          "L": 3,
-         "R": 2,
+         "R": 3,
          "r": [
           1,
           1
@@ -1202,7 +1209,7 @@ const SEED_PLANS = [
          "ex": "shuttle",
          "t": 240,
          "s": 3,
-         "cue": "8 × (10 s on / 20 s off), 2 min rest",
+         "cue": "8 × (10 s on / 20 s off), touch the floor at each cone, 2 min rest",
          "w4": {
           "s": 2
          }
