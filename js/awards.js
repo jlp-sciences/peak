@@ -473,10 +473,16 @@ function showNextPop() {
   document.body.appendChild(host);
   try { if (navigator.vibrate) navigator.vibrate([20, 40, 30]); } catch (e) { /* no vibration */ }
   host.addEventListener('click', (ev) => {
-    // the medal, the name or "See details" open the trophy; "Nice" or a tap outside close
+    // the medal, the name or "See details" open the trophy; "Nice" or a tap outside close.
+    // Waits a moment: a second tap (double-tap) skips everything instead.
     const detail = ev.target.closest('[data-pop="detail"], .pop-medal, .award-face h2');
-    if (detail) { host.remove(); POP.open = false; UI.trId = x.t.id; UI.sheet = 'trophy'; render(); const sh = document.querySelector('.sheet'); if (sh) sh.scrollTop = 0; return; }
-    if (ev.target.closest('[data-pop="ok"]') || ev.target === host) { host.classList.add('out'); setTimeout(() => { host.remove(); POP.open = false; showNextPop(); }, 220); }
+    const close = ev.target.closest('[data-pop="ok"]') || ev.target === host;
+    if (!detail && !close) return;
+    setTimeout(() => {
+      if (!host.isConnected || Date.now() - (POP.skipAt || 0) < 800) return;
+      if (detail) { host.remove(); POP.open = false; UI.trId = x.t.id; UI.sheet = 'trophy'; render(); const sh = document.querySelector('.sheet'); if (sh) sh.scrollTop = 0; return; }
+      host.classList.add('out'); setTimeout(() => { host.remove(); POP.open = false; showNextPop(); }, 220);
+    }, 320);
   });
 }
 /* double tap on a trophy (or summit) popup: skip every animation still waiting */
@@ -485,7 +491,7 @@ document.addEventListener('pointerdown', (ev) => {
   const onPop = ev.target.closest && ev.target.closest('.award-pop:not(.summary)'); const now = Date.now();
   if (!onPop && now - popTap > 400) return;
   if (now - popTap < 350) {
-    const left = POP.queue.length; POP.queue.length = 0; POP.open = false; popTap = 0;
+    const left = POP.queue.length; POP.queue.length = 0; POP.open = false; popTap = 0; POP.skipAt = now;
     document.querySelectorAll('.award-pop:not(.summary)').forEach((n) => n.remove());
     if (left) toast(left + ' more unlocked — see them in Progress');
     ev.preventDefault(); return;
