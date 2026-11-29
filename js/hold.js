@@ -16,10 +16,10 @@ const buzz = (p) => { if (D.settings.vibrate !== false && navigator.vibrate) nav
 
 /* the button under the time field */
 function holdBtn(w, item, ex, row) {
-  if (!row || row.done || !['time', 'wt'].includes(ex.type) || !(row.t > 0)) return '';
+  if (!row || row.done || !['time', 'wt', 'dt'].includes(ex.type) || !(row.t > 0)) return '';
   const rows = ensureRows(w, item); const i = rows.indexOf(row); const nx = rows[i + 1];
   const both = ex.uni && row.side === 'L' && nx && nx.side === 'R' && !nx.done;
-  return `<button class="btn primary big hold-go" data-act="hold-start">${svg('play', 18, 2)} Start · ${fmtT(row.t)}${both ? ' · L then R' : row.side ? ' · ' + row.side : ''}</button>`;
+  return `<button class="btn primary big hold-go" data-act="hold-start">${svg('play', 18, 2)} Start · ${ex.type === 'dt' ? fmtDur(row.t) : fmtT(row.t)}${both ? ' · L then R' : row.side ? ' · ' + row.side : ''}</button>`;
 }
 
 function holdStart() {
@@ -75,9 +75,11 @@ function holdFinish(held) {
   const rows = ensureRows(w, item); const nx = rows[rows.indexOf(row) + 1];
   const ex = D.exercises[item.exId];
   const goR = ex.uni && row.side === 'L' && nx && nx.side === 'R' && !nx.done;
-  toggleRow(w, item, row.id);
+  toggleRow(w, item, row.id); // ticks the set; the rest timer starts as for any set
   if (goR) { HOLD.rowId = nx.id; holdPhase('switch', SWITCH); return; }
   holdStop(true);
+  // bike / rowing: the set stays selected so the distance from the machine can be typed in
+  if (ex.type === 'dt' && w.items[w.cur] === item && !(row.d > 0)) { UI.selRow = row.id; render(); toast('Time logged — add the distance'); }
 }
 function holdStop(quiet) {
   clearInterval(HOLD.iv); HOLD.iv = null; HOLD.on = false; HOLD.phase = null; holdSave();
