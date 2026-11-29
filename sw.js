@@ -1,6 +1,6 @@
 /* Peak service worker — offline app shell. Bump VERSION on every release. */
-const VERSION = 'peak-1.19.0';
-const SHELL = ['./', 'index.html', 'css/app.css', 'js/data.js', 'js/guides.js', 'js/gear.js', 'js/library.js', 'js/app.js', 'js/screens.js', 'js/plans.js', 'js/planning.js', 'js/awards.js', 'js/climb.js', 'js/history.js', 'js/routines.js', 'js/motivation.js', 'js/sync.js', 'js/settings.js', 'js/hold.js', 'js/livebar.js', 'js/preview.js', 'js/sky.js', 'js/superset.js', 'js/planview.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
+const VERSION = 'peak-1.20.0';
+const SHELL = ['./', 'index.html', 'css/app.css', 'js/data.js', 'js/guides.js', 'js/gear.js', 'js/library.js', 'js/app.js', 'js/screens.js', 'js/plans.js', 'js/planning.js', 'js/awards.js', 'js/climb.js', 'js/history.js', 'js/routines.js', 'js/motivation.js', 'js/sync.js', 'js/settings.js', 'js/hold.js', 'js/livebar.js', 'js/preview.js', 'js/sky.js', 'js/superset.js', 'js/planview.js', 'js/swipe.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
   // {cache: 'reload'} so the new version never installs stale files from the HTTP cache

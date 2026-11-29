@@ -743,3 +743,14 @@ html, body { overscroll-behavior-y: none; }
 .pv-acts { padding: 10px 14px 0; }
 .warn-note { margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; background: rgba(255,158,74,.12); color: var(--Rt); font-size: 13px; }
 .rpx-guide { margin-top: 14px; }
+/* swipe left to delete */
+.swipe { position: relative; overflow: hidden; }
+.swipe-c { position: relative; z-index: 1; background: var(--card); transition: transform .2s ease; touch-action: pan-y; }
+.swipe-del { position: absolute; top: 0; right: 0; bottom: 0; width: 88px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 0; background: #E5484D; color: #fff; font-size: 12px; font-weight: 700; }
+.swipe:not(.open) .swipe-del { pointer-events: none; }
+.hset.swipe-c { width: 100%; }
+/* undo bar */
+.undo { position: fixed; z-index: 55; left: 50%; transform: translateX(-50%); bottom: calc(var(--nav-h) + 86px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 14px; padding: 10px 10px 10px 16px; border-radius: 14px; background: var(--text); color: var(--bg); font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,.35); max-width: calc(100% - 24px); }
+.undo[hidden] { display: none; }
+.undo button { border: 0; background: transparent; color: var(--Lt); font-weight: 800; font-size: 15px; padding: 6px 10px; }
+html[data-mode="light"] .undo button { color: #8FC0FF; }

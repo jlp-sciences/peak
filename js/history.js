@@ -39,7 +39,7 @@ function workoutView() {
     const ex = D.exercises[id] || { name: id, cat: 'Core', type: 'wr' }; const ss = w.sets.filter((s) => s.exId === id);
     const item = (w.items || []).find((it) => it.exId === id);
     return `<section class="card wk-ex"><div class="row between"><span><i class="dot" style="background:${CATS[ex.cat] || '#888'}"></i> <b>${esc(ex.name)}</b></span><button class="btn small outline" data-act="hset-add" data-v="${id}">${svg('plus', 14, 2)} Set</button></div>
-      ${ss.map((s, i) => `<button class="hset" data-act="hset" data-v="${s.id}"><span class="n">${i + 1}</span>${s.side ? `<span class="badge ${s.side}">${s.side}</span>` : '<span></span>'}<span class="v">${fmtSetH(ex, s)}</span>${s.feel ? `<span class="muted sm">${s.feel}</span>` : ''}${s.note ? `<span class="note-ic on">${BUBBLE(true)}</span>` : ''}</button>${s.note ? `<p class="set-note">${esc(s.note)}</p>` : ''}`).join('')}
+      ${ss.map((s, i) => `<div class="swipe"><button class="swipe-del" data-act="sw-del-hset" data-w="${w.id}" data-id="${s.id}" aria-label="Delete set ${i + 1}">${svg('trash', 18, 2)}<span>Delete</span></button><button class="hset swipe-c" data-act="hset" data-v="${s.id}"><span class="n">${i + 1}</span>${s.side ? `<span class="badge ${s.side}">${s.side}</span>` : '<span></span>'}<span class="v">${fmtSetH(ex, s)}</span>${s.feel ? `<span class="muted sm">${s.feel}</span>` : ''}${s.note ? `<span class="note-ic on">${BUBBLE(true)}</span>` : ''}</button></div>${s.note ? `<p class="set-note">${esc(s.note)}</p>` : ''}`).join('')}
       <label class="field sm-field">Exercise note<textarea rows="1" data-note="witem" data-w="${w.id}" data-ex="${id}" placeholder="Optional">${esc((item && item.note) || '')}</textarea></label></section>`;
   }).join('');
   return `<header class="top"><button class="icon-btn" aria-label="Back to history" data-act="go" data-v="calendar">${svg('back')}</button>
@@ -129,7 +129,7 @@ document.addEventListener('click', (ev) => {
       const row = (w.items || []).flatMap((it) => it.rows || []).find((r) => r.id === s.id); if (row) Object.assign(row, { w: s.w, r: s.r, t: s.t, d: s.d, side: s.side, note: s.note });
       recalcPct(w); w.upd = Date.now(); save(); UI.sheet = null; render(); toast('Set updated'); break;
     }
-    case 'hs-del': ask('Delete this set?', 'Delete', () => { w.sets = w.sets.filter((x) => x.id !== UI.hSet); (w.items || []).forEach((it) => { if (it.rows) it.rows = it.rows.filter((r) => r.id !== UI.hSet); }); recalcPct(w); w.upd = Date.now(); save(); UI.sheet = null; render(); toast('Set deleted'); }); break;
+    case 'hs-del': if (typeof deleteHistSetUndo === 'function') { deleteHistSetUndo(w, UI.hSet); break; } ask('Delete this set?', 'Delete', () => { w.sets = w.sets.filter((x) => x.id !== UI.hSet); (w.items || []).forEach((it) => { if (it.rows) it.rows = it.rows.filter((r) => r.id !== UI.hSet); }); recalcPct(w); w.upd = Date.now(); save(); UI.sheet = null; render(); toast('Set deleted'); }); break;
     case 'hset-add': {
       if (!w) break; const ss = w.sets.filter((x) => x.exId === b.dataset.v); const last = ss[ss.length - 1] || { exId: b.dataset.v };
       const ex = D.exercises[b.dataset.v] || {}; const side = ex.uni ? (ss.filter((x) => x.side === 'L').length > ss.filter((x) => x.side === 'R').length ? 'R' : 'L') : null;

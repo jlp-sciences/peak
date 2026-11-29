@@ -1,7 +1,7 @@
 /* Peak — app logic (vanilla JS, no build step). */
 'use strict';
 
-const APP_VERSION = '1.19.0';
+const APP_VERSION = '1.20.0';
 const STORE_KEY = 'peak.v1';
 
 /* ---------- helpers ---------- */
@@ -619,11 +619,11 @@ function setRowsHTML(w, item) {
     const val = [['wr', 'wd', 'wt'].includes(ex.type) ? wTxt(ex, r.w) : ex.type === 'bwkg' ? (r.w ? 'BW+' + fmtW(r.w) : 'BW') : '', ['wr', 'bwkg', 'reps'].includes(ex.type) ? r.r + ' reps' : '', ['time', 'wt'].includes(ex.type) ? fmtT(r.t) : '', HAS_D.includes(ex.type) ? fmtDist(ex, r.d) : '', ex.type === 'dt' ? fmtDur(r.t) : ''].filter(Boolean).join(ex.type === 'dt' ? ' · ' : ' × ');
     const s = r.done && w.sets.find((x) => x.id === r.id);
     const label = 'Set ' + counter[k] + (r.side ? ' ' + (r.side === 'L' ? 'left' : 'right') : '');
-    return `<div class="set-row${r.done ? ' done' : ''}${sel && sel.id === r.id ? ' sel' : ''}">
+    return `<div class="swipe"><button class="swipe-del" data-act="sw-del-row" data-id="${r.id}" aria-label="Delete ${label}">${svg('trash', 18, 2)}<span>Delete</span></button><div class="swipe-c set-row${r.done ? ' done' : ''}${sel && sel.id === r.id ? ' sel' : ''}">
       <button class="row-main" data-act="selrow" data-id="${r.id}" aria-label="Edit ${label}"><span class="n">${counter[k]}</span>${r.side ? `<span class="badge ${r.side}">${r.side}</span>` : '<span></span>'}<span class="v">${val}</span>${s && s.feel ? `<span class="muted sm">${s.feel}</span>` : ''}</button>
       <button class="icon-btn sm note-ic${r.note ? ' on' : ''}" aria-label="Note for ${label}" data-act="setnote" data-id="${r.id}">${typeof BUBBLE === 'function' ? BUBBLE(!!r.note) : 'N'}</button>
       <button class="check${r.done ? ' on' : ''}" role="checkbox" aria-checked="${r.done}" aria-label="${label} done" data-act="check" data-id="${r.id}">${svg('check', 18, 3)}</button>
-      <button class="icon-btn sm" aria-label="Remove ${label}" data-act="delrow" data-id="${r.id}">${svg('close', 16)}</button></div>`;
+    </div></div>`;
   }).join('');
 }
 
@@ -707,14 +707,16 @@ function deleteSelected(w) {
   const doIt = () => {
     document.querySelectorAll('.ex-row.picked').forEach((n) => n.classList.add('removing'));
     setTimeout(() => {
-      const curItem = w.items[w.cur];
+      const curItem = w.items[w.cur]; const before = { items: w.items.slice(), sets: w.sets.slice(), cur: w.cur };
       w.items = w.items.filter((_, i) => !idx.includes(i)); w.sets = w.sets.filter((s) => !ids.has(s.id));
       const k = w.items.indexOf(curItem); w.cur = k >= 0 ? k : Math.max(0, w.items.findIndex((it) => !itemDone(w, it)));
       UI.selMode = false; UI.selItems = []; UI.selRow = null; UI.lastSet = null; UI.sheet = null;
-      save(); render(); toast(items.length + ' exercise' + (items.length > 1 ? 's' : '') + ' removed');
+      save(); render();
+      const msg = items.length + ' exercise' + (items.length > 1 ? 's' : '') + ' removed';
+      if (typeof undoToast === 'function') undoToast(msg, () => { w.items = before.items; w.sets = before.sets; w.cur = before.cur; }); else toast(msg);
     }, 260);
   };
-  if (ids.size) ask('Delete ' + items.length + ' exercise' + (items.length > 1 ? 's' : '') + ' and ' + ids.size + ' logged set' + (ids.size > 1 ? 's' : '') + '?', 'Delete', doIt); else doIt();
+  doIt(); // Undo replaces the confirmation
 }
 
 /* ---------- sheets ---------- */
