@@ -469,7 +469,7 @@ function showNextPop() {
   const { x, level } = item;
   const metal = metalOf(level - 1, x.max); const col = MED[metal][0];
   const host = document.createElement('div'); host.className = 'award-pop'; host.setAttribute('role', 'dialog'); host.setAttribute('aria-label', 'Trophy unlocked');
-  host.innerHTML = `<div class="award-card" style="--m:${col}"><div class="award-face"><span class="pop-medal"><span class="rays" aria-hidden="true"></span>${medalSVG(x.t.fam === 'ultimate' ? 'Ultimate' : metal, x.t.fam === 'ultimate' ? 'crown' : iconOf(x.t), 108)}</span><span class="eyebrow">${x.t.fam === 'secret' ? 'SECRET TROPHY' : 'TROPHY UNLOCKED'}</span><h2>${esc(x.t.name)}</h2><p class="soft">${esc(x.t.cond)}</p><span class="tag" style="color:${col};border-color:${col}">${metal}${x.max > 1 ? ' · level ' + level + '/' + x.max : ''}</span><button class="btn primary big" data-pop="ok">Nice</button><button class="btn ghost" data-pop="detail">See details</button></div></div>${['Gold', 'Platinum', 'Diamond'].includes(metal) ? confettiHTML() : ''}`;
+  host.innerHTML = `<div class="award-card" style="--m:${col}"><div class="award-face"><span class="pop-medal"><span class="rays" aria-hidden="true"></span>${medalSVG(x.t.fam === 'ultimate' ? 'Ultimate' : metal, x.t.fam === 'ultimate' ? 'crown' : iconOf(x.t), 108)}</span><span class="eyebrow">${x.t.fam === 'secret' ? 'SECRET TROPHY' : 'TROPHY UNLOCKED'}</span><h2>${esc(x.t.name)}</h2><p class="soft">${esc(x.t.cond)}</p><span class="tag" style="color:${col};border-color:${col}">${metal}${x.max > 1 ? ' · level ' + level + '/' + x.max : ''}</span><button class="btn primary big" data-pop="ok">Nice</button><button class="btn ghost" data-pop="detail">See details</button>${POP.queue.length ? `<p class="muted sm pop-more">${POP.queue.length} more · double-tap to skip them all</p>` : ''}</div></div>${['Gold', 'Platinum', 'Diamond'].includes(metal) ? confettiHTML() : ''}`;
   document.body.appendChild(host);
   try { if (navigator.vibrate) navigator.vibrate([20, 40, 30]); } catch (e) { /* no vibration */ }
   host.addEventListener('click', (ev) => {
@@ -479,6 +479,19 @@ function showNextPop() {
     if (ev.target.closest('[data-pop="ok"]') || ev.target === host) { host.classList.add('out'); setTimeout(() => { host.remove(); POP.open = false; showNextPop(); }, 220); }
   });
 }
+/* double tap on a trophy (or summit) popup: skip every animation still waiting */
+let popTap = 0;
+document.addEventListener('pointerdown', (ev) => {
+  const onPop = ev.target.closest && ev.target.closest('.award-pop:not(.summary)'); const now = Date.now();
+  if (!onPop && now - popTap > 400) return;
+  if (now - popTap < 350) {
+    const left = POP.queue.length; POP.queue.length = 0; POP.open = false; popTap = 0;
+    document.querySelectorAll('.award-pop:not(.summary)').forEach((n) => n.remove());
+    if (left) toast(left + ' more unlocked — see them in Progress');
+    ev.preventDefault(); return;
+  }
+  popTap = now;
+}, true);
 /* other trophies waiting: shown once the detail sheet is closed */
 document.addEventListener('click', () => setTimeout(() => { if (!UI.sheet && !POP.open && POP.queue.length) showNextPop(); }, 350));
 function confettiHTML() {

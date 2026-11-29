@@ -714,3 +714,4 @@ html, body { overscroll-behavior-y: none; }
 .sk-fogband { animation: drift 20s ease-in-out infinite alternate; }
 @media (prefers-reduced-motion: reduce) { .sk-star, .sk-cloud, .sk-rain, .sk-snow, .sk-aurora, .sk-fogband { animation: none; } }
 .award-face .pop-medal, .award-face h2 { cursor: pointer; }
+.pop-more { margin: 2px 0 0; text-align: center; }

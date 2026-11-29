@@ -1,7 +1,7 @@
 /* Peak — app logic (vanilla JS, no build step). */
 'use strict';
 
-const APP_VERSION = '1.16.1';
+const APP_VERSION = '1.16.2';
 const STORE_KEY = 'peak.v1';
 
 /* ---------- helpers ---------- */
