@@ -95,7 +95,7 @@ function holdDraw() {
   const left = Math.max(0, (HOLD.end - Date.now()) / 1000);
   const frac = HOLD.len ? 1 - left / HOLD.len : 0;
   const R = 108, C = 2 * Math.PI * R;
-  const label = HOLD.phase === 'prep' ? 'Get ready' : HOLD.phase === 'switch' ? 'Switch side' : 'Hold';
+  const label = HOLD.phase === 'prep' ? 'Get ready' : HOLD.phase === 'switch' ? 'Switch side' : ex && ['dt', 'time'].includes(ex.type) && ex.cat !== 'Core' && ex.cat !== 'Mobility' && ex.cat !== 'Legs' ? 'Go' : ex && ex.type === 'dt' ? 'Go' : 'Hold';
   const side = row && row.side ? (row.side === 'L' ? 'Left side' : 'Right side') : '';
   const big = HOLD.phase === 'work' ? fmtClock(Math.ceil(left)) : String(Math.ceil(left) || 1);
   const col = HOLD.phase === 'work' ? (row && row.side === 'R' ? 'url(#pk-R)' : row && row.side === 'L' ? 'url(#pk-L)' : 'url(#pk-go)') : 'var(--muted)';
