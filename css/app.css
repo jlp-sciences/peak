@@ -725,3 +725,8 @@ html, body { overscroll-behavior-y: none; }
 .ex-row.ss-a::before { top: 12px; bottom: 0; border-radius: 3px 3px 0 0; }
 .ex-row.ss-b::before { top: 0; bottom: 12px; border-radius: 0 0 3px 3px; }
 .ss-tag { font-size: 11px; font-weight: 800; letter-spacing: .5px; padding: 2px 7px; border-radius: 8px; background: var(--card2); color: var(--Lt); border: 1px solid var(--line2); }
+/* in the session: bottom of the screen (no nav), only when the current exercise is out of sight */
+.livebar.in-sess { bottom: calc(12px + env(safe-area-inset-bottom)); opacity: 0; transform: translateY(16px); pointer-events: none; transition: opacity .2s, transform .2s; }
+.livebar.in-sess.show { opacity: 1; transform: none; pointer-events: auto; }
+@media (min-width: 760px) { .livebar.in-sess { transform: translateX(-50%) translateY(16px); } .livebar.in-sess.show { transform: translateX(-50%); } }
+.livebar.in-sess .lb-rest { display: none !important; }

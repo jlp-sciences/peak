@@ -1,6 +1,7 @@
 /* Peak — "session in progress" bar above the bottom nav: current exercise, set, rest timer, overall progress. Tap → back to the session. */
 function liveBarHTML() {
-  const w = active(); if (!w || UI.view === 'session' || UI.view === 'planedit') return '';
+  const w = active(); if (!w || UI.view === 'planedit' || UI.sheet === 'next') return '';
+  const inSess = UI.view === 'session';
   const item = w.items[w.cur]; const sp = sessionPct(w);
   let ring = '', name = esc(w.name || 'Session'), sub = '';
   if (item) {
@@ -13,7 +14,7 @@ function liveBarHTML() {
     sub = itemDone(w, item) ? 'All sets done' : `Set ${n} of ${same.length}${row && row.side ? ' · ' + row.side : ''}`;
   }
   const mins = Math.max(0, Math.floor((Date.now() - (w.start || Date.now())) / 60000));
-  return `<button class="livebar" data-act="live-go" aria-label="Back to the current exercise">
+  return `<button class="livebar${inSess ? ' in-sess' : ''}" data-act="live-go" aria-label="Back to the current exercise">
     ${ring || `<span class="ring"></span>`}
     <span class="lb-txt"><b>${name}</b><small>${sub ? sub + ' · ' : ''}<span id="lb-min">${mins} min</span></small></span>
     <span class="lb-rest" id="lb-rest" ${REST.end ? '' : 'hidden'}><em>REST</em><strong id="lb-rest-t">${REST.end ? fmtClock(Math.max(0, (REST.end - Date.now()) / 1000)) : ''}</strong></span>
@@ -62,3 +63,17 @@ document.addEventListener('click', (ev) => {
     card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash');
   });
 });
+
+/* in the session itself: the bar shows up once the current exercise is scrolled out of sight */
+function liveSessCheck() {
+  const bar = document.querySelector('.livebar.in-sess'); if (!bar) return;
+  const card = document.querySelector('.card.current'); const head = document.querySelector('.sess-top');
+  const hh = head ? head.getBoundingClientRect().bottom : 70;
+  let out = false;
+  if (card) { const r = card.getBoundingClientRect(); const row = card.querySelector('.set-row.sel') || card; const rr = row.getBoundingClientRect(); out = rr.bottom < hh + 10 || rr.top > window.innerHeight - 90 || r.bottom < hh + 40; }
+  bar.classList.toggle('show', out);
+  const rest = document.getElementById('rest'); const rv = rest && !rest.hidden && getComputedStyle(rest).display !== 'none';
+  bar.style.bottom = rv ? `calc(${Math.round(rest.getBoundingClientRect().height) + 22}px + env(safe-area-inset-bottom))` : '';
+}
+window.addEventListener('scroll', liveSessCheck, { passive: true });
+setInterval(liveSessCheck, 600);
