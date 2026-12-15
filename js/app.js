@@ -1,7 +1,7 @@
 /* Peak — app logic (vanilla JS, no build step). */
 'use strict';
 
-const APP_VERSION = '1.22.0';
+const APP_VERSION = '1.22.1';
 const STORE_KEY = 'peak.v1';
 
 /* ---------- helpers ---------- */
@@ -324,8 +324,11 @@ function writeSet(w, ex, row) {
   if (i >= 0) { s.feel = w.sets[i].feel; s.ts = w.sets[i].ts; w.sets[i] = s; } else w.sets.push(s);
 }
 /* tick / untick a row: ticking logs the set, starts the rest (not between L and R) and prefills what follows */
+/* the exercise being worked on (≠ the one merely looked at): set when a set is ticked */
+function markWork(w, item) { if (!w || !item) return; item.k = item.k || uid(); w.workK = item.k; }
 function toggleRow(w, item, rowId) {
   const ex = D.exercises[item.exId]; const rows = ensureRows(w, item); const row = rows.find((r) => r.id === rowId); if (!row) return;
+  markWork(w, item);
   if (row.done) {
     row.done = false; w.sets = w.sets.filter((s) => s.id !== row.id); if (UI.lastSet === row.id) UI.lastSet = null; UI.selRow = row.id;
     save(); render(); return;
@@ -339,7 +342,7 @@ function toggleRow(w, item, rowId) {
   });
   const next = rows.find((x) => !x.done);
   const goR = ex.uni && row.side === 'L' && next && next.side === 'R';
-  if (typeof ssAfterTick === 'function' && ssAfterTick(w, item, row, goR)) { save(); render(); return; }
+  if (typeof ssAfterTick === 'function' && ssAfterTick(w, item, row, goR)) { markWork(w, w.items[w.cur]); save(); render(); return; }
   if (!goR && ex.rest && D.settings.autoRest !== false) startRest(ex.rest, ex.name, ex.id);
   UI.selRow = next ? next.id : null;
   if (!next && typeof nextSheet === 'function' && D.settings.autoNext !== false) { UI.nextFrom = w.items.indexOf(item); UI.sheet = 'next'; }

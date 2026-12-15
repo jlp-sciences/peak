@@ -26,7 +26,9 @@ function liveBarHTML() {
 /* the exercise to go back to: the current one if sets are left, else the next unfinished one */
 function liveTarget(w) {
   const n = w.items.length; if (!n) return -1;
-  for (let k = 0; k < n; k++) { const i = (w.cur + k) % n; if (!itemDone(w, w.items[i])) return i; }
+  // start from the exercise being worked on (last set ticked), not from the one being looked at
+  const wi = w.workK ? w.items.findIndex((it) => it.k === w.workK) : -1; const from = wi >= 0 ? wi : w.cur;
+  for (let k = 0; k < n; k++) { const i = (from + k) % n; if (!itemDone(w, w.items[i])) return i; }
   return -1;
 }
 /* keep the rest time and the minutes live without re-drawing the screen */
@@ -59,7 +61,7 @@ setInterval(() => {
 /* tap: open the session on the current exercise, scrolled to the set being done */
 document.addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-act="live-go"]'); if (!b) return;
-  const w0 = active(); if (w0) { const ti = liveTarget(w0); if (ti >= 0 && ti !== w0.cur) { w0.cur = ti; UI.selRow = null; save(); } }
+  const w0 = active(); if (w0) { const ti = liveTarget(w0); if (ti >= 0) { if (ti !== w0.cur) { w0.cur = ti; UI.selRow = null; } markWork(w0, w0.items[ti]); save(); } }
   if (UI.view === 'session') render(); else go('session');
   requestAnimationFrame(() => {
     const card = document.querySelector('.card.current'); if (!card) return;

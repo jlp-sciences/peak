@@ -26,7 +26,7 @@ function holdBtn(w, item, ex, row) {
 function holdStart() {
   const w = active(); const item = w && w.items[w.cur]; if (!item) return;
   const row = selectedRow(w, item); if (!row || row.done) return;
-  unlockAudio(); stopRest(); save(); // rows kept, so a reload finds the same set
+  unlockAudio(); stopRest(); if (typeof markWork === 'function') markWork(w, item); save(); // rows kept, so a reload finds the same set
   Object.assign(HOLD, { on: true, item, rowId: row.id, lastSec: null, spec: intervalSpec(item), k: 0, tStart: 0 });
   holdPhase('prep', PREP);
   clearInterval(HOLD.iv); HOLD.iv = setInterval(holdTick, 100);

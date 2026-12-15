@@ -444,6 +444,7 @@ extraSheet = function (name) { // eslint-disable-line no-global-assign
 document.addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-act]'); if (!b) return;
   if (b.dataset.act === 'nx-go') {
+    { const w0 = active(); if (w0) setTimeout(() => { const w1 = active(); if (w1 && w1.items[w1.cur]) { markWork(w1, w1.items[w1.cur]); save(); } }, 0); }
     const w = active(); const sel = $('#nx-pick'); if (!w || !sel) return;
     w.cur = Number(sel.value); UI.selRow = null; UI.lastSet = null; UI.sheet = null; UI.nextFrom = null; save(); render(); window.scrollTo(0, 0);
   } else if (b.dataset.act === 'nx-finish') { UI.sheet = null; UI.nextFrom = null; render(); finishWorkout(); }
