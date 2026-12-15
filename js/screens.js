@@ -158,7 +158,7 @@ function exDetail(ex) {
       return `<div class="hist"><div class="row between hist-h"><b>${esc(longDate(w.date).toUpperCase())}</b><span class="muted sm">${w.planId ? 'Cycle ' + esc(w.cycle) + ' · wk ' + w.week : 'Free session'}</span></div>${itNote ? `<p class="set-note">${esc(itNote)}</p>` : ''}${sNotes.map((s) => `<p class="set-note sm">${s.side ? s.side + ' · ' : ''}${fmtSet(s)}: ${esc(s.note)}</p>`).join('')}
         ${ex.uni ? `<div class="hist-cols"><div><span class="badge L">L</span>${col('L')}</div><div><span class="badge R">R</span>${col('R')}</div></div>` : `<div class="hist-one">${ss.map((s) => `<span>${fmtSet(s)}</span>`).join('')}</div>`}</div>`;
     }).join('') || '<p class="muted">No session with this exercise yet.</p>';
-    if (ex.ref) body += `<div class="note">FitNotes reference · ${esc(ex.ref.date)} · ${esc(ex.ref.text)}</div>`;
+    if (ex.ref && !ws.length) body += `<div class="note">FitNotes reference · ${esc(ex.ref.date)} · ${esc(ex.ref.text)}</div>`;
   } else if (UI.exTab === 'graph') {
     const rows = series(ex.id, UI.metric);
     let sym = '';
@@ -180,7 +180,8 @@ function exDetail(ex) {
     body = ex.uni ? `<div class="rec-grid">${card('L', 'BEST · LEFT', 'L')}${card('R', 'BEST · RIGHT', 'R')}</div>` : `<div class="rec-grid one">${card(null, 'BEST SET', '')}</div>`;
     body += `<p class="muted sm">${all.length} sets logged since you started with Peak.</p>`;
   }
-  return { tabs: `<div class="tabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" aria-selected="${UI.exTab === k}" class="${UI.exTab === k ? 'on' : ''}" data-act="ex-tab" data-v="${k}">${l}</button>`).join('')}</div>`, body };
+  const lt = typeof lastTimeHTML === 'function' ? lastTimeHTML(ex.id, active() ? active().id : null) : '';
+  return { tabs: `${lt}<div class="tabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" aria-selected="${UI.exTab === k}" class="${UI.exTab === k ? 'on' : ''}" data-act="ex-tab" data-v="${k}">${l}</button>`).join('')}</div>`, body };
 }
 
 /* ---------- analysis ---------- */

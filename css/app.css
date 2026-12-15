@@ -778,3 +778,5 @@ html[data-nav="back"]::view-transition-old(root) { z-index: 2; }
 /* sheets: softer in and out */
 .sheet { animation: sheet-up .28s cubic-bezier(.2, .8, .2, 1); }
 @keyframes sheet-up { from { transform: translateY(40px); opacity: .4; } }
+.last-time { margin: 6px 0 10px; padding: 9px 12px; border-radius: 12px; background: var(--card2); color: var(--soft); font-size: 14px; line-height: 1.4; }
+.last-time .eyebrow { margin-right: 6px; }

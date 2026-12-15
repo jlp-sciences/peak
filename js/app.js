@@ -1,7 +1,7 @@
 /* Peak — app logic (vanilla JS, no build step). */
 'use strict';
 
-const APP_VERSION = '1.22.1';
+const APP_VERSION = '1.22.2';
 const STORE_KEY = 'peak.v1';
 
 /* ---------- helpers ---------- */
@@ -185,6 +185,20 @@ function startWeight(exId, presc, exceptId) {
   if (!last) return ex.ref && ex.ref.w != null ? roundTo(ex.ref.w, ex.equip) : 0; // last time = the FitNotes reference
   let ss = setsOf(last, exId); if (ex.uni) ss = ss.filter((s) => s.side === 'L');
   return ss.length ? Math.max(...ss.map((s) => s.w || 0)) : 0;
+}
+/* "Last time · 27 Nov · 80 kg × 5, 5, 5, 5" from your history (FitNotes reference only when there is none) */
+function lastTimeHTML(exId, exceptId) {
+  const ex = D.exercises[exId]; if (!ex) return '';
+  const last = lastWorkoutWith(exId, exceptId);
+  if (!last) return ex.ref ? `<p class="last-time"><span class="eyebrow">LAST TIME</span> ${esc(ex.ref.date)} · ${esc(ex.ref.text)} <span class="muted">(FitNotes)</span></p>` : '';
+  const sum = (ss) => {
+    if (!ss.length) return '';
+    if (['wr', 'bwkg'].includes(ex.type) && ss.every((s) => (s.w || 0) === (ss[0].w || 0))) return `${ex.type === 'bwkg' ? (ss[0].w ? 'BW+' + fmtW(ss[0].w) : 'BW') : wTxt(ex, ss[0].w)} × ${ss.map((s) => s.r).join(', ')}`;
+    return ss.map((s) => (typeof fmtSetH === 'function' ? fmtSetH(ex, s) : '')).join(' · ');
+  };
+  const ss = setsOf(last, exId);
+  const txt = ex.uni ? ['L', 'R'].map((sd) => { const t = sum(ss.filter((s) => s.side === sd)); return t ? sd + ' ' + t : ''; }).filter(Boolean).join(' / ') : sum(ss);
+  return txt ? `<p class="last-time"><span class="eyebrow">LAST TIME</span> ${esc(shortDate(last.date))} · ${esc(txt)}</p>` : '';
 }
 function suggestion(exId, presc, exceptId) {
   const ex = D.exercises[exId];
@@ -641,7 +655,7 @@ function entryHTML(w, item) {
       ${['easy', 'good', 'hard'].map((f) => `<button class="feel-btn${fbSet.feel === f ? ' on' : ''}" aria-pressed="${fbSet.feel === f}" data-act="feel" data-v="${f}">${f[0].toUpperCase() + f.slice(1)}</button>`).join('')}</div>` : ''}
     ${sug ? `<div class="sugg"><div class="row between"><span class="eyebrow">SUGGESTED</span><span class="sugg-w">${ex.type === 'bwkg' ? (sug.w ? 'BW +' + fmtW(sug.w) + ' kg' : 'BW') : wTxt(ex, sug.w)}${p.rmin != null ? ' × ' + (p.rmin === p.rmax ? p.rmin : p.rmin + '–' + p.rmax) : ''}</span></div><span class="soft sm">${esc(sug.why)}</span>${row && !row.done && Number(row.w) !== Number(sug.w) ? `<button class="btn small outline sug-use" data-act="sug-use" data-w="${sug.w}">Use ${ex.type === 'bwkg' ? (sug.w ? '+' + fmtW(sug.w) : 'BW') : wTxt(ex, sug.w)}</button>` : ''}</div>` : ''}
     ${(() => { const fs = rows.filter((r) => r.done && (!row || !row.side || r.side === row.side)).map((r) => w.sets.find((x) => x.id === r.id)).filter((x) => x && x.feel).pop(); if (!fs || fs.feel === 'good' || !['wr', 'bwkg', 'wd', 'wt'].includes(ex.type)) return ''; const nw = roundTo(Math.max(0, (fs.w || 0) + (fs.feel === 'easy' ? 1 : -1) * (INC[ex.equip] || 1)), ex.equip); return `<div class="sugg"><div class="row between"><span class="eyebrow">LAST SET FELT ${fs.feel.toUpperCase()}</span><span class="sugg-w">Next set ${ex.type === 'bwkg' ? (nw ? 'BW +' + fmtW(nw) + ' kg' : 'BW') : wTxt(ex, nw)}?</span></div>${row && !row.done && Number(row.w) !== nw ? `<button class="btn small outline sug-use" data-act="sug-use" data-w="${nw}">Use it</button>` : ''}</div>`; })()}
-    ${ex.ref ? `<p class="ref">FitNotes ref · ${esc(ex.ref.date)} · ${esc(ex.ref.text)}</p>` : ''}
+    ${lastTimeHTML(item.exId, w.id)}
     ${row ? `<span class="eyebrow">EDITING SET ${idx}${row.side ? ' · ' + row.side : ''}${row.done ? ' · DONE' : ''}</span>` : ''}
     <div class="fields">${fields}</div>
     ${typeof holdBtn === 'function' ? holdBtn(w, item, ex, row) : ''}
