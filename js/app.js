@@ -1,7 +1,7 @@
 /* Peak — app logic (vanilla JS, no build step). */
 'use strict';
 
-const APP_VERSION = '1.21.1';
+const APP_VERSION = '1.22.0';
 const STORE_KEY = 'peak.v1';
 
 /* ---------- helpers ---------- */
@@ -177,6 +177,15 @@ function roundTo(w, equip) {
   if (equip === 'db') return Math.max(0, Math.round(w / 2) * 2);
   return Math.max(0, Math.round(w / inc) * inc);
 }
+/* weight a new set starts with: the plan's written load, else the heaviest set of last time (no auto progression) */
+function startWeight(exId, presc, exceptId) {
+  const ex = D.exercises[exId]; if (!ex || !['wr', 'bwkg', 'wd', 'wt'].includes(ex.type)) return 0;
+  if (presc && presc.load != null && ex.type !== 'bwkg') return presc.load;
+  const last = lastWorkoutWith(exId, exceptId);
+  if (!last) return ex.ref && ex.ref.w != null ? roundTo(ex.ref.w, ex.equip) : 0; // last time = the FitNotes reference
+  let ss = setsOf(last, exId); if (ex.uni) ss = ss.filter((s) => s.side === 'L');
+  return ss.length ? Math.max(...ss.map((s) => s.w || 0)) : 0;
+}
 function suggestion(exId, presc, exceptId) {
   const ex = D.exercises[exId];
   if (!ex || !['wr', 'bwkg', 'wd', 'wt'].includes(ex.type)) return null;
@@ -251,7 +260,7 @@ function ensureRows(w, item) {
   if (item.rows) return item.rows;
   const ex = D.exercises[item.exId]; const p = item.presc || {};
   const sug = suggestion(item.exId, p, w.id);
-  const base = { w: sug ? sug.w : 0, r: p.rmax || p.rmin || 8, t: p.t || (ex.ref && ex.ref.t) || (ex.type === 'dt' ? 600 : 30), d: p.d || (ex.type === 'dt' ? 0 : 20) };
+  const base = { w: startWeight(item.exId, p, w.id), r: p.rmax || p.rmin || 8, t: p.t || (ex.ref && ex.ref.t) || (ex.type === 'dt' ? 600 : 30), d: p.d || (ex.type === 'dt' ? 0 : 20) };
   const rows = setsOf(w, item.exId).map((s) => ({ id: s.id, side: s.side, w: s.w, r: s.r, t: s.t, d: s.d, hr: s.hr, done: true }));
   const mk = (side) => ({ id: uid(), side, w: base.w, r: base.r, t: base.t, d: base.d, done: false });
   const t = itemTargets(item);
@@ -348,9 +357,7 @@ function applyFeel(w, item, setId, feel) {
   const ex = D.exercises[item.exId]; const s = w.sets.find((x) => x.id === setId); if (!s) return;
   s.feel = s.feel === feel ? null : feel;
   if (s.side === 'R' || !['wr', 'bwkg', 'wd', 'wt'].includes(ex.type)) { save(); render(); return; } // recorded only: the right side matches the left
-  const inc = INC[ex.equip] || 1; const delta = s.feel === 'easy' ? inc : s.feel === 'hard' ? -inc : 0;
-  ensureRows(w, item).forEach((x) => { if (!x.done && !x.touched && (!ex.uni || x.side === s.side || x.side === 'R')) x.w = roundTo(Math.max(0, (s.w || 0) + delta), ex.equip); });
-  save(); render();
+  save(); render(); // the feeling only updates the suggestion; the weights stay as they are
 }
 function editRow(w, item, key, value, touch = true) {
   const ex = D.exercises[item.exId]; const row = selectedRow(w, item); if (!row) return;
@@ -479,9 +486,17 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 /* ---------- UI state ---------- */
 function ask(msg, ok, cb) { UI.confirm = { msg, ok, cb }; UI.sheet = 'confirm'; render(); }
 const UI = { view: 'today', entry: null, lastSet: null, sheet: null, pq: '', pcat: null, expanded: null, selMode: false, selItems: [] };
+const TAB_VIEWS = ['today', 'calendar', 'progress', 'exercises', 'analysis', 'body'];
 function go(view, fromBack) {
+  const from = UI.view;
   if (!fromBack && view !== UI.view) UI.prev = UI.view;
-  UI.view = view; UI.sheet = null; UI.replaceMode = false; UI.pickPlan = null; UI.selMode = false; UI.selItems = []; UI.noteOpen = null; UI.histAdd = false; render(); window.scrollTo(0, 0);
+  const apply = () => { UI.view = view; UI.sheet = null; UI.replaceMode = false; UI.pickPlan = null; UI.selMode = false; UI.selItems = []; UI.noteOpen = null; UI.histAdd = false; render(); window.scrollTo(0, 0); };
+  // native-like transitions: push from the right, back to the left, a fade between tabs
+  const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (from === view || calm || !document.startViewTransition || document.visibilityState !== 'visible') { apply(); return; }
+  const kind = fromBack ? 'back' : TAB_VIEWS.includes(view) && TAB_VIEWS.includes(from) ? 'tab' : 'push';
+  document.documentElement.dataset.nav = kind;
+  try { const t = document.startViewTransition(apply); const q = () => {}; t.ready.catch(q); t.updateCallbackDone.catch(q); t.finished.catch(q).finally(() => { delete document.documentElement.dataset.nav; }); } catch (e) { apply(); }
 }
 /* Phone back button: close the sheet, else previous tab, else Today; from Today the app closes.
    One history entry ("guard") exists whenever we are not on Today with nothing open. */
@@ -621,7 +636,8 @@ function entryHTML(w, item) {
   return `<div class="entry">
     ${fbSet ? `<div class="feel"><span class="muted sm">Set ${fbIdx}${fbSet.side ? ' ' + fbSet.side : ''} felt</span>
       ${['easy', 'good', 'hard'].map((f) => `<button class="feel-btn${fbSet.feel === f ? ' on' : ''}" aria-pressed="${fbSet.feel === f}" data-act="feel" data-v="${f}">${f[0].toUpperCase() + f.slice(1)}</button>`).join('')}</div>` : ''}
-    ${sug ? `<div class="sugg"><div class="row between"><span class="eyebrow">SUGGESTED</span><span class="sugg-w">${ex.type === 'bwkg' ? (sug.w ? 'BW +' + fmtW(sug.w) + ' kg' : 'BW') : wTxt(ex, sug.w)}${p.rmin != null ? ' × ' + (p.rmin === p.rmax ? p.rmin : p.rmin + '–' + p.rmax) : ''}</span></div><span class="soft sm">${esc(sug.why)}</span></div>` : ''}
+    ${sug ? `<div class="sugg"><div class="row between"><span class="eyebrow">SUGGESTED</span><span class="sugg-w">${ex.type === 'bwkg' ? (sug.w ? 'BW +' + fmtW(sug.w) + ' kg' : 'BW') : wTxt(ex, sug.w)}${p.rmin != null ? ' × ' + (p.rmin === p.rmax ? p.rmin : p.rmin + '–' + p.rmax) : ''}</span></div><span class="soft sm">${esc(sug.why)}</span>${row && !row.done && Number(row.w) !== Number(sug.w) ? `<button class="btn small outline sug-use" data-act="sug-use" data-w="${sug.w}">Use ${ex.type === 'bwkg' ? (sug.w ? '+' + fmtW(sug.w) : 'BW') : wTxt(ex, sug.w)}</button>` : ''}</div>` : ''}
+    ${(() => { const fs = rows.filter((r) => r.done && (!row || !row.side || r.side === row.side)).map((r) => w.sets.find((x) => x.id === r.id)).filter((x) => x && x.feel).pop(); if (!fs || fs.feel === 'good' || !['wr', 'bwkg', 'wd', 'wt'].includes(ex.type)) return ''; const nw = roundTo(Math.max(0, (fs.w || 0) + (fs.feel === 'easy' ? 1 : -1) * (INC[ex.equip] || 1)), ex.equip); return `<div class="sugg"><div class="row between"><span class="eyebrow">LAST SET FELT ${fs.feel.toUpperCase()}</span><span class="sugg-w">Next set ${ex.type === 'bwkg' ? (nw ? 'BW +' + fmtW(nw) + ' kg' : 'BW') : wTxt(ex, nw)}?</span></div>${row && !row.done && Number(row.w) !== nw ? `<button class="btn small outline sug-use" data-act="sug-use" data-w="${nw}">Use it</button>` : ''}</div>`; })()}
     ${ex.ref ? `<p class="ref">FitNotes ref · ${esc(ex.ref.date)} · ${esc(ex.ref.text)}</p>` : ''}
     ${row ? `<span class="eyebrow">EDITING SET ${idx}${row.side ? ' · ' + row.side : ''}${row.done ? ' · DONE' : ''}</span>` : ''}
     <div class="fields">${fields}</div>
@@ -890,6 +906,8 @@ document.addEventListener('click', (ev) => {
       editRow(w, item, k, Math.max(0, Math.round(v * 10) / 10));
     } break;
     case 'side': if (w) { const item = w.items[w.cur]; const row = selectedRow(w, item); if (row) { row.side = b.dataset.v; row.touched = true; if (row.done) writeSet(w, D.exercises[item.exId], row); save(); render(); } } break;
+    case 'sug-use': if (w && w.items[w.cur]) { const it = w.items[w.cur]; const ex = D.exercises[it.exId]; const r = selectedRow(w, it); const v = Number(b.dataset.w);
+      ensureRows(w, it).forEach((x) => { if (!x.done && (x === r || (!x.touched && (!ex.uni || !r || x.side === r.side || x.side === 'R')))) x.w = v; }); save(); render(); } break;
     case 'feel': if (w && UI.lastSet) applyFeel(w, w.items[w.cur], UI.lastSet, b.dataset.v); break;
     case 'confirm-ok': { const c = UI.confirm; UI.confirm = null; UI.sheet = null; if (c && c.cb) c.cb(); else render(); break; }
     case 'finish': finishWorkout(); break;

@@ -2,11 +2,12 @@
 function liveBarHTML() {
   const w = active(); if (!w || UI.view === 'planedit' || UI.sheet === 'next') return '';
   const inSess = UI.view === 'session';
-  const item = w.items[w.cur]; const sp = sessionPct(w);
+  const ti = liveTarget(w); if (ti < 0 && inSess) return ''; // everything done: nothing to go back to
+  const item = w.items[ti < 0 ? w.cur : ti]; const sp = sessionPct(w);
   let ring = '', name = esc(w.name || 'Session'), sub = '';
   if (item) {
     const ex = D.exercises[item.exId];
-    const rows = ensureRows(w, item); const row = selectedRow(w, item);
+    const rows = ensureRows(w, item); const row = w.items.indexOf(item) === w.cur ? selectedRow(w, item) : (ensureRows(w, item).find((r) => !r.done) || null);
     const same = rows.filter((r) => r.side === (row ? row.side : null));
     const n = row ? same.indexOf(row) + 1 : 0;
     ring = ringHTML(itemCounts(w, item), CATS[ex.cat], itemDone(w, item));
@@ -21,6 +22,12 @@ function liveBarHTML() {
     <span class="lb-chev">${svg('chev', 18, 2)}</span>
     <i class="lb-track"><i class="lb-prog" style="width:${sp.pct}%"></i></i>
   </button>`;
+}
+/* the exercise to go back to: the current one if sets are left, else the next unfinished one */
+function liveTarget(w) {
+  const n = w.items.length; if (!n) return -1;
+  for (let k = 0; k < n; k++) { const i = (w.cur + k) % n; if (!itemDone(w, w.items[i])) return i; }
+  return -1;
 }
 /* keep the rest time and the minutes live without re-drawing the screen */
 setInterval(() => {
@@ -52,7 +59,8 @@ setInterval(() => {
 /* tap: open the session on the current exercise, scrolled to the set being done */
 document.addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-act="live-go"]'); if (!b) return;
-  go('session');
+  const w0 = active(); if (w0) { const ti = liveTarget(w0); if (ti >= 0 && ti !== w0.cur) { w0.cur = ti; UI.selRow = null; save(); } }
+  if (UI.view === 'session') render(); else go('session');
   requestAnimationFrame(() => {
     const card = document.querySelector('.card.current'); if (!card) return;
     const row = card.querySelector('.set-row.sel') || card.querySelector('.set-row:not(.done)');
@@ -71,7 +79,7 @@ function liveSessCheck() {
   const hh = head ? head.getBoundingClientRect().bottom : 70;
   let out = false;
   if (card) { const r = card.getBoundingClientRect(); const row = card.querySelector('.set-row.sel') || card; const rr = row.getBoundingClientRect(); out = rr.bottom < hh + 10 || rr.top > window.innerHeight - 90 || r.bottom < hh + 40; }
-  bar.classList.toggle('show', out);
+  bar.classList.add('show'); void out; // always there during the session
   const rest = document.getElementById('rest'); const rv = rest && !rest.hidden && getComputedStyle(rest).display !== 'none';
   bar.style.bottom = rv ? `calc(${Math.round(rest.getBoundingClientRect().height) + 22}px + env(safe-area-inset-bottom))` : '';
 }
