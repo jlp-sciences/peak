@@ -1,7 +1,7 @@
 /* Peak — app logic (vanilla JS, no build step). */
 'use strict';
 
-const APP_VERSION = '1.24.0';
+const APP_VERSION = '1.24.1';
 const STORE_KEY = 'peak.v1';
 
 /* ---------- helpers ---------- */
@@ -699,7 +699,7 @@ function viewSession() {
   if (item) {
     const ex = D.exercises[item.exId];
     detail = `<section class="card current">
-      <div class="row between top-al cur-head"><div><span class="eyebrow"><i class="dot" style="background:${CATS[ex.cat]}"></i> ${esc(item.block || ex.cat)}</span><h2>${esc(ex.name)}</h2><p class="soft">${esc(prescText(item.presc, ex))}</p></div><div class="row">${ex.uni ? '<span class="tag">L first</span>' : ''}<button class="icon-btn" aria-label="${esc(ex.name)}: guide, history, graph and records" data-act="exinfo" data-v="${ex.id}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button></div></div>
+      <div class="row between top-al cur-head"><div><span class="eyebrow"><i class="dot" style="background:${CATS[ex.cat]}"></i> ${esc(item.block || ex.cat)}</span><button class="cur-title" data-act="collapse" aria-label="Fold ${esc(ex.name)}"><h2>${esc(ex.name)}</h2>${svg('chev', 16, 2)}</button><p class="soft">${esc(prescText(item.presc, ex))}</p></div><div class="row">${ex.uni ? '<span class="tag">L first</span>' : ''}<button class="icon-btn" aria-label="${esc(ex.name)}: guide, history, graph and records" data-act="exinfo" data-v="${ex.id}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button></div></div>
       ${item.replaced && D.exercises[item.replaced] ? `<p class="soft sm">Replaces ${esc(D.exercises[item.replaced].name)}</p>` : ''}
       ${item.presc && item.presc.cue && !item.replaced ? `<p class="cue">${esc(item.presc.cue)}</p>` : ''}
       <div class="row gap-s"><button class="btn small outline replace-btn" data-act="sheet" data-v="replace">Replace</button>${typeof ssPartner === 'function' ? `<button class="btn small outline ss-btn${ssPartner(w, item) ? ' on' : ''}" data-act="sheet" data-v="ss">${svg('link', 14, 2)} ${ssPartner(w, item) ? 'Superset ' + (ssLabels(w)[w.cur] || '') + ' · with ' + esc(D.exercises[ssPartner(w, item).exId].name) : 'Superset'}</button>` : ''}</div>
@@ -713,17 +713,23 @@ function viewSession() {
   }
   let lastBlock = null; const SSL = typeof ssLabels === 'function' ? ssLabels(w) : {};
   const edit = UI.selMode;
+  // the exercise being done (or its superset pair) gets a highlighted frame, open or folded
+  const ti = typeof liveTarget === 'function' ? liveTarget(w) : w.cur;
+  const frameSet = new Set(); if (!edit && ti >= 0) { frameSet.add(ti); const pp = typeof ssPartner === 'function' ? ssPartner(w, w.items[ti]) : null; if (pp) frameSet.add(w.items.indexOf(pp)); }
+  const fIdx = [...frameSet].sort((a, b) => a - b);
+  const frameAt = (i) => [i === fIdx[0] ? `<div class="cur-frame${fIdx.length > 1 ? ' pair' : ''}">` : '', i === fIdx[fIdx.length - 1] ? '</div>' : ''];
   // one list: the exercise being done opens in place; long-press → edit mode (select, delete, drag to reorder)
   const list = w.items.map((it, i) => {
     const ex = D.exercises[it.exId]; const d = itemDone(w, it); const c = itemCounts(w, it);
     const head = it.block !== lastBlock ? `<span class="eyebrow blk">${esc((it.block || '').toUpperCase())}</span>` : ''; lastBlock = it.block;
-    if (i === w.cur && !edit) return `${head}${detail.replace('<section class="card current">', `<section class="card current" data-i="${i}">`)}`;
+    const fr = frameAt(i);
+    if (i === w.cur && !edit && !UI.collapsed) return `${head}${fr[0]}${detail.replace('<section class="card current">', `<section class="card current" data-i="${i}">`)}${fr[1]}`;
     const selOn = edit && UI.selItems.includes(i);
     const ssc = SSL[i] ? (SSL[i].endsWith('1') ? ' ss ss-a' : ' ss ss-b') : '';
-    return `${head}<div class="ex-wrap" data-i="${i}"><button class="ex-row${ssc}${d ? ' done' : ''}${edit ? ' selecting' : ''}${selOn ? ' picked' : ''}" data-act="${edit ? 'selex' : 'cur'}" data-i="${i}"${edit ? ` role="checkbox" aria-checked="${selOn}"` : ''}>
+    return `${head}${fr[0]}<div class="ex-wrap" data-i="${i}"><button class="ex-row${ssc}${frameSet.has(i) ? ' hl' : ''}${d ? ' done' : ''}${edit ? ' selecting' : ''}${selOn ? ' picked' : ''}" data-act="${edit ? 'selex' : 'cur'}" data-i="${i}"${edit ? ` role="checkbox" aria-checked="${selOn}"` : ''}>
       ${edit ? `<span class="selbox">${selOn ? svg('check', 14, 3) : ''}</span>` : ringHTML(c, CATS[ex.cat], d)}
       <span class="ex-name"><b>${esc(ex.name)}</b><small>${esc(prescShort(it.presc, ex) || TYPES[ex.type])}</small></span>
-      ${SSL[i] ? `<span class="ss-tag">${SSL[i]}</span>` : ''}<span class="muted sm">${c.n}/${c.total}</span></button>${edit ? `<span class="drag-h" data-drag="${i}" aria-label="Drag to move ${esc(ex.name)}" role="button" tabindex="0">${svg('grip', 20, 2)}</span>` : ''}</div>`;
+      ${SSL[i] ? `<span class="ss-tag">${SSL[i]}</span>` : ''}<span class="muted sm">${c.n}/${c.total}</span></button>${edit ? `<span class="drag-h" data-drag="${i}" aria-label="Drag to move ${esc(ex.name)}" role="button" tabindex="0">${svg('grip', 20, 2)}</span>` : ''}</div>${fr[1]}`;
   }).join('');
   return `<header class="top sess-top"><button class="icon-btn" aria-label="Back to today" data-act="go" data-v="today">${svg('back')}</button>
       <div class="grow"><div class="strong">${esc(w.name.split(' — ')[0])}</div><span class="muted sm">${edit ? 'Editing the list' : `${w.late && typeof shortDate === 'function' ? 'Logged for ' + shortDate(w.date) + ' · ' : ''}${w.planId ? 'Cycle ' + esc(w.cycle) + ' · Week ' + w.week + (w.light ? ' · light' : '') + (w.match ? ' · light version' : '') + ' · ' : ''}${mins} min`}</span></div>
@@ -919,7 +925,8 @@ document.addEventListener('click', (ev) => {
     case 'selex': { const i = Number(b.dataset.i); UI.selItems = UI.selItems.includes(i) ? UI.selItems.filter((x) => x !== i) : UI.selItems.concat(i); render(); break; }
     case 'sel-cancel': UI.selMode = false; UI.selItems = []; render(); break;
     case 'sel-delete': if (w && UI.selItems.length) deleteSelected(w); break;
-    case 'cur': if (w) { UI.noteOpen = null; w.cur = Number(b.dataset.i); UI.selRow = null; UI.lastSet = null; save(); render(); scrollToCur(); } break;
+    case 'collapse': UI.collapsed = true; render(); break;
+    case 'cur': if (w) { UI.collapsed = false; UI.noteOpen = null; w.cur = Number(b.dataset.i); UI.selRow = null; UI.lastSet = null; save(); render(); scrollToCur(); } break;
     case 'selrow': { UI.selRow = b.dataset.id; const fs = w && w.sets.find((x) => x.id === b.dataset.id); if (fs) UI.lastSet = fs.id; render(); break; }
     case 'check': if (w) toggleRow(w, w.items[w.cur], b.dataset.id); break;
     case 'addrow': if (w) addRow(w, w.items[w.cur]); break;

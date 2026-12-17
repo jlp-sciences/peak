@@ -805,3 +805,12 @@ html[data-nav="back"]::view-transition-old(root) { z-index: 2; }
 .ex-wrap.dragging { z-index: 5; transition: none; }
 .ex-wrap.dragging .ex-row, .ex-wrap.dragging .drag-h { box-shadow: 0 10px 28px rgba(0,0,0,.45); background: var(--card2); }
 .sess-acc.editing .ex-row.selecting { animation: none; }
+/* fold the open exercise by its title */
+.cur-title { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: var(--text); text-align: left; }
+.cur-title svg { transform: rotate(90deg); color: var(--muted); flex-shrink: 0; }
+/* the exercise being done (or its superset pair): highlighted frame */
+.cur-frame { position: relative; margin: 0 -6px 8px; padding: 6px 6px 0; border-radius: 20px; background: linear-gradient(var(--bg), var(--bg)) padding-box, linear-gradient(135deg, var(--L), #4ADE80) border-box; border: 2px solid transparent; box-shadow: 0 0 22px rgba(94,162,255,.18); }
+.cur-frame > .card.current { border-color: transparent; }
+.ex-row.hl { background: var(--card2); }
+.ex-row.hl .ex-name b { color: var(--text); }
+html[data-mode="light"] .cur-frame { background: linear-gradient(var(--bg), var(--bg)) padding-box, linear-gradient(135deg, var(--L), #4ADE80) border-box; }

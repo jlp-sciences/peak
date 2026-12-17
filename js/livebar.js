@@ -61,7 +61,7 @@ setInterval(() => {
 /* tap: open the session on the current exercise, scrolled to the set being done */
 document.addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-act="live-go"]'); if (!b) return;
-  const w0 = active(); if (w0) { const ti = liveTarget(w0); if (ti >= 0) { if (ti !== w0.cur) { w0.cur = ti; UI.selRow = null; } markWork(w0, w0.items[ti]); save(); } }
+  UI.collapsed = false; const w0 = active(); if (w0) { const ti = liveTarget(w0); if (ti >= 0) { if (ti !== w0.cur) { w0.cur = ti; UI.selRow = null; } markWork(w0, w0.items[ti]); save(); } }
   if (UI.view === 'session') render(); else go('session');
   requestAnimationFrame(() => {
     const card = document.querySelector('.card.current'); if (!card) return;

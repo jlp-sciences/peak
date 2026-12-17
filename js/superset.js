@@ -22,7 +22,7 @@ function ssAfterTick(w, item, row, goR) {
   const ex = D.exercises[item.exId];
   const rx = ssRounds(w, item), rp = ssRounds(w, p);
   if (ssLeft(w, p) && rp < rx) { // the partner has not done this round yet: go, no rest
-    w.cur = w.items.indexOf(p); UI.selRow = (ensureRows(w, p).find((r) => !r.done) || {}).id || null; UI.lastSet = null;
+    w.cur = w.items.indexOf(p); UI.collapsed = false; UI.selRow = (ensureRows(w, p).find((r) => !r.done) || {}).id || null; UI.lastSet = null;
     if (typeof toast === 'function') toast('Superset → ' + D.exercises[p.exId].name);
     if (typeof scrollToCur === 'function') setTimeout(() => scrollToCur(true), 30);
     return true;
