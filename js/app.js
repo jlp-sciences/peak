@@ -1,7 +1,7 @@
 /* Peak — app logic (vanilla JS, no build step). */
 'use strict';
 
-const APP_VERSION = '1.24.3';
+const APP_VERSION = '1.24.4';
 const STORE_KEY = 'peak.v1';
 
 /* ---------- helpers ---------- */
@@ -750,6 +750,14 @@ function keepAt(sel, y0) {
   const el = document.querySelector(sel); if (!el) return;
   const dy = el.getBoundingClientRect().top - y0; if (Math.abs(dy) > 1) window.scrollBy(0, dy);
 }
+/* the opened exercise grows downwards and pushes the list below it */
+function unfoldAnim() {
+  const c = document.querySelector('.card.current'); if (!c || !c.animate) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const h = c.scrollHeight; c.style.overflow = 'hidden';
+  const an = c.animate([{ maxHeight: '64px', opacity: 0.6 }, { maxHeight: h + 'px', opacity: 1 }], { duration: 280, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  an.onfinish = an.oncancel = () => { c.style.overflow = ''; };
+}
 /* bring the open exercise just under the header */
 function scrollToCur(smooth) {
   requestAnimationFrame(() => {
@@ -931,7 +939,7 @@ document.addEventListener('click', (ev) => {
     case 'sel-cancel': UI.selMode = false; UI.selItems = []; render(); break;
     case 'sel-delete': if (w && UI.selItems.length) deleteSelected(w); break;
     case 'collapse': { const y0 = (b.closest('.card.current') || b).getBoundingClientRect().top; const i0 = w ? w.cur : 0; UI.collapsed = true; render(); keepAt(`.ex-row[data-i="${i0}"]`, y0); break; }
-    case 'cur': if (w) { const y0 = b.getBoundingClientRect().top; UI.collapsed = false; UI.noteOpen = null; w.cur = Number(b.dataset.i); UI.selRow = null; UI.lastSet = null; save(); render(); keepAt('.card.current', y0); } break;
+    case 'cur': if (w) { const y0 = b.getBoundingClientRect().top; UI.collapsed = false; UI.noteOpen = null; w.cur = Number(b.dataset.i); UI.selRow = null; UI.lastSet = null; save(); render(); keepAt('.card.current', y0); unfoldAnim(); } break;
     case 'selrow': { UI.selRow = b.dataset.id; const fs = w && w.sets.find((x) => x.id === b.dataset.id); if (fs) UI.lastSet = fs.id; render(); break; }
     case 'check': if (w) toggleRow(w, w.items[w.cur], b.dataset.id); break;
     case 'addrow': if (w) addRow(w, w.items[w.cur]); break;
