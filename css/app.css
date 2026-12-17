@@ -780,3 +780,17 @@ html[data-nav="back"]::view-transition-old(root) { z-index: 2; }
 @keyframes sheet-up { from { transform: translateY(40px); opacity: .4; } }
 .last-time { margin: 6px 0 10px; padding: 9px 12px; border-radius: 12px; background: var(--card2); color: var(--soft); font-size: 14px; line-height: 1.4; }
 .last-time .eyebrow { margin-right: 6px; }
+/* mystery gear */
+.gear-mystery { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--display); font-size: 34px; font-weight: 800; color: rgba(255,255,255,.22); }
+.gear-mystery.big { position: static; height: 220px; font-size: 96px; }
+.gear-big.off .gear-mystery { color: rgba(255,255,255,.2); }
+/* trophy timeline */
+.tl-list { padding: 4px 0; }
+.tl-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; background: none; border: 0; border-bottom: 1px solid var(--line); color: var(--text); text-align: left; }
+.tl-row:last-child { border-bottom: 0; }
+.tl-row > svg { flex-shrink: 0; }
+.tl-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tl-txt b { font-size: 15px; }
+.tl-txt small { color: var(--muted); font-size: 12px; }
+.tl-txt em { font-style: normal; color: var(--soft); font-size: 12px; line-height: 1.35; }
+.gear-tile.off .gear-art .lock { position: absolute; top: 6px; right: 6px; left: auto; bottom: auto; width: 16px; height: 16px; transform: none; margin: 0; opacity: .55; }

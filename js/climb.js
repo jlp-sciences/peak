@@ -115,14 +115,14 @@ function gearGridHTML() {
   return EXPEDITIONS.map((e, ei) => {
     const ps = PEAKS.filter((p) => p.ei === ei); const got = ps.filter((p) => n.total >= p.to).length;
     return `<div class="eyebrow row between"><span>${esc(e.name.toUpperCase())} · ${esc(e.title.toUpperCase())}</span><span>${got}/${ps.length}</span></div><div class="gear-grid">${ps.map((p) => { const i = PEAKS.indexOf(p); const own = n.total >= p.to;
-      return `<button class="gear-tile${own ? '' : ' off'}" data-act="gear" data-v="${i}" aria-label="${own ? esc(p.gear) : 'Locked: reach ' + esc(p.name)}"><span class="gear-art">${own ? gearSVG(i) : `<span class="gear-lock">${gearSVG(i)}</span><svg class="lock" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="11" width="12" height="9" rx="2" fill="currentColor" stroke="none" opacity=".35"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/></svg>`}</span><b>${own ? esc(p.gear) : esc(p.name)}</b></button>`; }).join('')}</div>`;
+      return `<button class="gear-tile${own ? '' : ' off'}" data-act="gear" data-v="${i}" aria-label="${own ? esc(p.gear) : 'Locked: reach ' + esc(p.name)}"><span class="gear-art">${own ? gearSVG(i) : `<span class="gear-mystery" aria-hidden="true">?</span><svg class="lock" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="11" width="12" height="9" rx="2" fill="currentColor" stroke="none" opacity=".35"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/></svg>`}</span><b>${own ? esc(p.gear) : esc(p.name)}</b></button>`; }).join('')}</div>`;
   }).join('');
 }
 function gearSheet() {
   const i = Number(UI.gearIdx); const p = PEAKS[i]; if (!p) return ''; const n = climbNow(); const own = n.total >= p.to;
   const A = awards(); const d = own ? dateFor(A.career.summits, i + 1) : null; const L = lookOf(own ? i + 1 : n.summitsDone);
-  return `<div class="gear-sheet"><div class="gear-big${own ? '' : ' off'}">${gearSVG(i)}</div>
-    <h2>${own ? esc(p.gear) : '???'}</h2><p class="soft">${own ? 'Earned at ' : 'Reach '}${esc(p.name)} · ${p.alt.toLocaleString('en')} m</p>
+  return `<div class="gear-sheet"><div class="gear-big${own ? '' : ' off'}">${own ? gearSVG(i) : '<span class="gear-mystery big" aria-hidden="true">?</span>'}</div>
+    <h2>${own ? esc(p.gear) : 'Mystery gear'}</h2><p class="soft">${own ? 'Earned at ' : 'Reach '}${esc(p.name)} · ${p.alt.toLocaleString('en')} m</p>
     <div class="row wrap"><span class="chip">${esc(EXPEDITIONS[p.ei].name)} · summit ${p.pi + 1}</span>${d ? `<span class="chip">${longDate(d)}</span>` : `<span class="chip">${Math.max(0, Math.round(p.to - n.total)).toLocaleString('en')} m to go</span>`}</div>
     ${own ? `<div class="gear-worn"><svg viewBox="-32 -70 64 112" width="54" height="94" aria-hidden="true">${climberA('walk', L)}</svg><span class="soft sm">${esc(D.settings.climberName || 'Your climber')} has it from now on.</span></div>` : ''}</div>`;
 }

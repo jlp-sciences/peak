@@ -400,6 +400,19 @@ function trophyCard(x) {
     <span class="tbody"><b>${secretHidden ? '???' : esc(t.name)}</b><small>${secretHidden ? 'Secret trophy' : esc(na ? 'Set a weekly run goal to unlock' : t.cond)}</small>
     ${secretHidden || na ? '' : `<span class="tbar"><i style="width:${pct}%;background:${col}"></i></span><span class="trow"><span class="muted sm">${metal && !locked ? metal + ' · ' : ''}${nextTxt}</span>${dots}</span>`}</span></button>`;
 }
+/* every level won, newest first, grouped by month */
+function trophyTimelineHTML(A) {
+  const ev = A.list.flatMap((x) => x.dates.map((d, i) => ({ x, d, i }))).filter((e) => e.d).sort((a, b) => b.d.localeCompare(a.d) || b.i - a.i);
+  if (!ev.length) return '<section class="card"><p class="muted">No trophy yet. Your first session unlocks one.</p></section>';
+  const ym = iso().slice(0, 7); const thisMonth = ev.filter((e) => e.d.startsWith(ym)).length;
+  const groups = []; ev.forEach((e) => { const k = e.d.slice(0, 7); const g = groups[groups.length - 1]; if (g && g.k === k) g.items.push(e); else groups.push({ k, items: [e] }); });
+  const metalName = (x, i) => (x.t.fam === 'ultimate' ? 'Ultimate' : metalOf(i, x.max));
+  return `<p class="soft sm">${ev.length} level${ev.length > 1 ? 's' : ''} unlocked · ${thisMonth} this month</p>
+    ${groups.map((g) => `<span class="eyebrow">${MONTHS[Number(g.k.slice(5, 7)) - 1].toUpperCase()} ${g.k.slice(0, 4)}</span><section class="card tl-list">${g.items.map(({ x, d, i }) => {
+      const why = typeof trophyWhy === 'function' ? trophyWhy(x, i, true) : '';
+      return `<button class="tl-row" data-act="tr-open" data-v="${x.t.id}">${medalSVG(metalName(x, i), x.t.fam === 'ultimate' ? 'crown' : iconOf(x.t), 40)}<span class="tl-txt"><b>${esc(x.t.name)}</b><small>${esc(metalName(x, i))}${x.max > 1 ? ' · level ' + (i + 1) + '/' + x.max : ''} · ${shortDate(d)}</small>${why ? `<em>${why}</em>` : ''}</span></button>`;
+    }).join('')}</section>`).join('')}`;
+}
 function progressView() {
   const A = awards(); const e = A.cur.era; const r = A.cur.res;
   const seg = UI.prTab || 'overview';
@@ -423,12 +436,13 @@ function progressView() {
       ${trophyCard(A.list.find((x) => x.t.fam === 'ultimate'))}
     </div></div>`;
   } else if (seg === 'trophies') {
-    const tab = UI.trTab || 'goal'; const fams = [['goal', 'Goals'], ['career', 'Career'], ['secret', 'Secret']];
+    const tab = UI.trTab || 'timeline'; const fams = [['timeline', 'Timeline'], ['goal', 'Goals'], ['career', 'Career'], ['secret', 'Secret']];
     const list = A.list.filter((x) => x.t.fam === tab); const groups = {}; list.forEach((x) => { (groups[x.t.group] = groups[x.t.group] || []).push(x); });
-    body = `<div class="seg-ctl">${fams.map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" aria-pressed="${tab === k}" data-act="tr-tab" data-v="${k}">${l} <small>${A.list.filter((x) => x.t.fam === k && x.level > 0).length}/${A.list.filter((x) => x.t.fam === k).length}</small></button>`).join('')}</div>
+    body = `<div class="seg-ctl">${fams.map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" aria-pressed="${tab === k}" data-act="tr-tab" data-v="${k}">${l}${k === 'timeline' ? '' : ` <small>${A.list.filter((x) => x.t.fam === k && x.level > 0).length}/${A.list.filter((x) => x.t.fam === k).length}</small>`}</button>`).join('')}</div>
       <p class="muted sm">${unlocked} of ${TROPHIES.length} trophies unlocked.</p>
-      ${Object.entries(groups).map(([g, xs]) => `${tab === 'career' ? `<span class="eyebrow">${esc(g.toUpperCase())}</span>` : ''}<div class="trophies">${xs.map((x) => trophyCard(x)).join('')}</div>`).join('')}
-      ${trophyCard(A.list.find((x) => x.t.fam === 'ultimate'))}`;
+      ${tab === 'timeline' ? trophyTimelineHTML(A) : ''}
+      ${tab === 'timeline' ? '' : Object.entries(groups).map(([g, xs]) => `${tab === 'career' ? `<span class="eyebrow">${esc(g.toUpperCase())}</span>` : ''}<div class="trophies">${xs.map((x) => trophyCard(x)).join('')}</div>`).join('')}
+      ${tab === 'timeline' ? '' : trophyCard(A.list.find((x) => x.t.fam === 'ultimate'))}`;
   } else if (seg === 'gear') {
     body = typeof gearGridHTML === 'function' ? gearGridHTML() : '';
   } else {
