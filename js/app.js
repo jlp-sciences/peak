@@ -1,7 +1,7 @@
 /* Peak — app logic (vanilla JS, no build step). */
 'use strict';
 
-const APP_VERSION = '1.23.0';
+const APP_VERSION = '1.24.0';
 const STORE_KEY = 'peak.v1';
 
 /* ---------- helpers ---------- */
@@ -27,6 +27,7 @@ const ICON = {
   check: '<path d="M5 12l5 5 9-10"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   play: '<path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/>',
+  grip: '<path d="M5 8h14M5 12h14M5 16h14"/>',
   link: '<path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   run: '<path d="M2 16c3 0 3-6 6.5-6S12 16 15.5 16 19 10 22 9"/>',
@@ -698,7 +699,7 @@ function viewSession() {
   if (item) {
     const ex = D.exercises[item.exId];
     detail = `<section class="card current">
-      <div class="row between top-al"><div><span class="eyebrow"><i class="dot" style="background:${CATS[ex.cat]}"></i> ${esc(item.block || ex.cat)}</span><h2>${esc(ex.name)}</h2><p class="soft">${esc(prescText(item.presc, ex))}</p></div><div class="row">${ex.uni ? '<span class="tag">L first</span>' : ''}<button class="icon-btn" aria-label="${esc(ex.name)}: guide, history, graph and records" data-act="exinfo" data-v="${ex.id}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button></div></div>
+      <div class="row between top-al cur-head"><div><span class="eyebrow"><i class="dot" style="background:${CATS[ex.cat]}"></i> ${esc(item.block || ex.cat)}</span><h2>${esc(ex.name)}</h2><p class="soft">${esc(prescText(item.presc, ex))}</p></div><div class="row">${ex.uni ? '<span class="tag">L first</span>' : ''}<button class="icon-btn" aria-label="${esc(ex.name)}: guide, history, graph and records" data-act="exinfo" data-v="${ex.id}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button></div></div>
       ${item.replaced && D.exercises[item.replaced] ? `<p class="soft sm">Replaces ${esc(D.exercises[item.replaced].name)}</p>` : ''}
       ${item.presc && item.presc.cue && !item.replaced ? `<p class="cue">${esc(item.presc.cue)}</p>` : ''}
       <div class="row gap-s"><button class="btn small outline replace-btn" data-act="sheet" data-v="replace">Replace</button>${typeof ssPartner === 'function' ? `<button class="btn small outline ss-btn${ssPartner(w, item) ? ' on' : ''}" data-act="sheet" data-v="ss">${svg('link', 14, 2)} ${ssPartner(w, item) ? 'Superset ' + (ssLabels(w)[w.cur] || '') + ' · with ' + esc(D.exercises[ssPartner(w, item).exId].name) : 'Superset'}</button>` : ''}</div>
@@ -711,29 +712,42 @@ function viewSession() {
     detail = `<section class="card current"><h2>Add a first exercise</h2><p class="muted">Free session: pick exercises as you go.</p><button class="btn primary big" data-act="sheet" data-v="picker">Add exercise</button></section>`;
   }
   let lastBlock = null; const SSL = typeof ssLabels === 'function' ? ssLabels(w) : {};
+  const edit = UI.selMode;
+  // one list: the exercise being done opens in place; long-press → edit mode (select, delete, drag to reorder)
   const list = w.items.map((it, i) => {
     const ex = D.exercises[it.exId]; const d = itemDone(w, it); const c = itemCounts(w, it);
     const head = it.block !== lastBlock ? `<span class="eyebrow blk">${esc((it.block || '').toUpperCase())}</span>` : ''; lastBlock = it.block;
-    const selOn = UI.selMode && UI.selItems.includes(i);
+    if (i === w.cur && !edit) return `${head}${detail.replace('<section class="card current">', `<section class="card current" data-i="${i}">`)}`;
+    const selOn = edit && UI.selItems.includes(i);
     const ssc = SSL[i] ? (SSL[i].endsWith('1') ? ' ss ss-a' : ' ss ss-b') : '';
-    return `${head}<button class="ex-row${ssc}${i === w.cur && !UI.selMode ? ' on' : ''}${d ? ' done' : ''}${UI.selMode ? ' selecting' : ''}${selOn ? ' picked' : ''}" data-act="${UI.selMode ? 'selex' : 'cur'}" data-i="${i}"${UI.selMode ? ` role="checkbox" aria-checked="${selOn}"` : ''}>
-      ${UI.selMode ? `<span class="selbox">${selOn ? svg('check', 14, 3) : ''}</span>` : ringHTML(c, CATS[ex.cat], d)}
+    return `${head}<div class="ex-wrap" data-i="${i}"><button class="ex-row${ssc}${d ? ' done' : ''}${edit ? ' selecting' : ''}${selOn ? ' picked' : ''}" data-act="${edit ? 'selex' : 'cur'}" data-i="${i}"${edit ? ` role="checkbox" aria-checked="${selOn}"` : ''}>
+      ${edit ? `<span class="selbox">${selOn ? svg('check', 14, 3) : ''}</span>` : ringHTML(c, CATS[ex.cat], d)}
       <span class="ex-name"><b>${esc(ex.name)}</b><small>${esc(prescShort(it.presc, ex) || TYPES[ex.type])}</small></span>
-      ${SSL[i] ? `<span class="ss-tag">${SSL[i]}</span>` : ''}<span class="muted sm">${c.n}/${c.total}</span></button>`;
+      ${SSL[i] ? `<span class="ss-tag">${SSL[i]}</span>` : ''}<span class="muted sm">${c.n}/${c.total}</span></button>${edit ? `<span class="drag-h" data-drag="${i}" aria-label="Drag to move ${esc(ex.name)}" role="button" tabindex="0">${svg('grip', 20, 2)}</span>` : ''}</div>`;
   }).join('');
   return `<header class="top sess-top"><button class="icon-btn" aria-label="Back to today" data-act="go" data-v="today">${svg('back')}</button>
-      <div class="grow"><div class="strong">${esc(w.name.split(' — ')[0])}</div><span class="muted sm">${w.late && typeof shortDate === 'function' ? 'Logged for ' + shortDate(w.date) + ' · ' : ''}${w.planId ? 'Cycle ' + esc(w.cycle) + ' · Week ' + w.week + (w.light ? ' · light' : '') + (w.match ? ' · light version' : '') + ' · ' : ''}${mins} min</span></div>
-      <button class="icon-btn" aria-label="Start a rest timer" data-act="sheet" data-v="timer">${svg('timer', 21, 2)}</button>
-      <button class="btn small outline" data-act="finish">Finish</button></header>
-    <div class="progress"><div class="row between muted sm"><span><b class="pct">${sp.pct} %</b> · ${sp.done} of ${sp.tot} sets</span><span>${doneN}/${w.items.length} exercises</span></div><div class="bar"><i style="width:${sp.pct}%"></i></div>${w.note || UI.noteOpen === 'session' ? `<textarea class="sess-note" rows="1" data-note="session" placeholder="Session note (optional)">${esc(w.note || '')}</textarea>` : '<button class="link" data-act="note-open" data-v="session">+ Session note</button>'}</div>
-    <div class="sess-grid">
-      <div class="sess-detail">${detail}</div>
-      <aside class="sess-list">${UI.selMode ? '' : '<p class="muted sm hint">Long-press an exercise to select and delete.</p>'}${list}${UI.selMode ? '<div class="sel-spacer"></div>' : `<button class="btn outline add-ex" data-act="sheet" data-v="picker">${svg('plus', 18, 2)} Add exercise</button>`}</aside>
+      <div class="grow"><div class="strong">${esc(w.name.split(' — ')[0])}</div><span class="muted sm">${edit ? 'Editing the list' : `${w.late && typeof shortDate === 'function' ? 'Logged for ' + shortDate(w.date) + ' · ' : ''}${w.planId ? 'Cycle ' + esc(w.cycle) + ' · Week ' + w.week + (w.light ? ' · light' : '') + (w.match ? ' · light version' : '') + ' · ' : ''}${mins} min`}</span></div>
+      ${edit ? '<button class="btn small primary" data-act="sel-cancel">Done</button>' : `<button class="icon-btn" aria-label="Start a rest timer" data-act="sheet" data-v="timer">${svg('timer', 21, 2)}</button>
+      <button class="btn small outline" data-act="finish">Finish</button>`}</header>
+    <div class="progress"><div class="row between muted sm"><span><b class="pct">${sp.pct} %</b> · ${sp.done} of ${sp.tot} sets</span><span>${doneN}/${w.items.length} exercises</span></div><div class="bar"><i style="width:${sp.pct}%"></i></div>${edit ? '' : w.note || UI.noteOpen === 'session' ? `<textarea class="sess-note" rows="1" data-note="session" placeholder="Session note (optional)">${esc(w.note || '')}</textarea>` : '<button class="link" data-act="note-open" data-v="session">+ Session note</button>'}</div>
+    <div class="sess-acc${edit ? ' editing' : ''}">
+      ${edit ? '<p class="muted sm hint">Tick exercises to delete them · drag ≡ to move one.</p>' : '<p class="muted sm hint">Tap an exercise to open it · long-press to edit the list.</p>'}
+      ${w.items.length ? list : detail}
+      ${edit ? '<div class="sel-spacer"></div>' : `<button class="btn outline add-ex" data-act="sheet" data-v="picker">${svg('plus', 18, 2)} Add exercise</button>`}
     </div>
-    ${UI.selMode ? `<div class="selbar" role="toolbar" aria-label="Selected exercises"><span><b>${UI.selItems.length}</b> selected</span><button class="btn small outline" data-act="sel-cancel">Cancel</button><button class="btn small danger-fill" data-act="sel-delete"${UI.selItems.length ? '' : ' aria-disabled="true"'}>Delete${UI.selItems.length ? ' (' + UI.selItems.length + ')' : ''}</button></div>` : ''}`;
+    ${edit ? `<div class="selbar" role="toolbar" aria-label="Edit the list"><span><b>${UI.selItems.length}</b> selected</span><button class="btn small danger-fill" data-act="sel-delete"${UI.selItems.length ? '' : ' aria-disabled="true"'}>Delete${UI.selItems.length ? ' (' + UI.selItems.length + ')' : ''}</button><button class="btn small primary" data-act="sel-cancel">Done</button></div>` : ''}`;
 }
 
 /* small "i" that reveals a one-line explanation (pure DOM toggle: never re-renders a form) */
+/* bring the open exercise just under the header */
+function scrollToCur(smooth) {
+  requestAnimationFrame(() => {
+    const card = document.querySelector('.card.current'); if (!card) return;
+    const head = document.querySelector('.sess-top'); const hh = head ? head.getBoundingClientRect().height : 70;
+    const prev = card.previousElementSibling; const top = prev && prev.classList.contains('blk') ? prev : card;
+    window.scrollTo({ top: Math.max(0, window.scrollY + top.getBoundingClientRect().top - hh - 8), behavior: smooth ? 'smooth' : 'auto' });
+  });
+}
 const INFO = { light: 'For example, the day before a competition.' };
 const infoI = (k) => `<button type="button" class="info-i" aria-label="What is this?" aria-expanded="false" data-act="info" data-v="${k}">i</button>`;
 const infoPop = (k) => `<p class="info-pop" data-info="${k}" hidden>${esc(INFO[k])}</p>`;
@@ -748,8 +762,9 @@ document.addEventListener('pointerdown', (ev) => {
     LP.t = setTimeout(() => { UI.wId = rw.dataset.lpw; UI.sheet = 'w-menu'; LP.fired = Date.now(); try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) { /* no vibration */ } render(); }, 480);
     return;
   }
-  const row = ev.target.closest && ev.target.closest('.ex-row');
+  const row = ev.target.closest && (ev.target.closest('.ex-row') || ev.target.closest('.card.current .cur-head'));
   if (!row || UI.view !== 'session' || UI.selMode) return;
+  if (!row.dataset.i) row.dataset.i = (row.closest('[data-i]') || {}).dataset ? row.closest('[data-i]').dataset.i : active().cur;
   LP.x = ev.clientX; LP.y = ev.clientY;
   LP.t = setTimeout(() => {
     UI.selMode = true; UI.selItems = [Number(row.dataset.i)]; LP.fired = Date.now();
@@ -904,7 +919,7 @@ document.addEventListener('click', (ev) => {
     case 'selex': { const i = Number(b.dataset.i); UI.selItems = UI.selItems.includes(i) ? UI.selItems.filter((x) => x !== i) : UI.selItems.concat(i); render(); break; }
     case 'sel-cancel': UI.selMode = false; UI.selItems = []; render(); break;
     case 'sel-delete': if (w && UI.selItems.length) deleteSelected(w); break;
-    case 'cur': if (w) { UI.noteOpen = null; w.cur = Number(b.dataset.i); UI.selRow = null; UI.lastSet = null; save(); render(); window.scrollTo(0, 0); } break;
+    case 'cur': if (w) { UI.noteOpen = null; w.cur = Number(b.dataset.i); UI.selRow = null; UI.lastSet = null; save(); render(); scrollToCur(); } break;
     case 'selrow': { UI.selRow = b.dataset.id; const fs = w && w.sets.find((x) => x.id === b.dataset.id); if (fs) UI.lastSet = fs.id; render(); break; }
     case 'check': if (w) toggleRow(w, w.items[w.cur], b.dataset.id); break;
     case 'addrow': if (w) addRow(w, w.items[w.cur]); break;

@@ -24,6 +24,7 @@ function ssAfterTick(w, item, row, goR) {
   if (ssLeft(w, p) && rp < rx) { // the partner has not done this round yet: go, no rest
     w.cur = w.items.indexOf(p); UI.selRow = (ensureRows(w, p).find((r) => !r.done) || {}).id || null; UI.lastSet = null;
     if (typeof toast === 'function') toast('Superset → ' + D.exercises[p.exId].name);
+    if (typeof scrollToCur === 'function') setTimeout(() => scrollToCur(true), 30);
     return true;
   }
   // round complete for both (or the partner is finished): rest, then the first of the pair with sets left
@@ -32,6 +33,7 @@ function ssAfterTick(w, item, row, goR) {
   if (!todo.length) return false; // both finished: usual "Up next"
   if (ex.rest && D.settings.autoRest !== false) startRest(ex.rest, ex.name, ex.id);
   const t = todo[0]; w.cur = w.items.indexOf(t); UI.selRow = (ensureRows(w, t).find((r) => !r.done) || {}).id || null;
+  if (typeof scrollToCur === 'function') setTimeout(() => scrollToCur(true), 30);
   return true;
 }
 
