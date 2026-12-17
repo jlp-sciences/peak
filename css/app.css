@@ -814,3 +814,6 @@ html[data-nav="back"]::view-transition-old(root) { z-index: 2; }
 .ex-row.hl { background: var(--card2); }
 .ex-row.hl .ex-name b { color: var(--text); }
 html[data-mode="light"] .cur-frame { background: linear-gradient(var(--bg), var(--bg)) padding-box, linear-gradient(135deg, var(--L), #4ADE80) border-box; }
+.hold-btns { display: flex; gap: 10px; width: 100%; }
+.hold-btns .btn { flex: 1; }
+.hold[data-paused="1"] .hold-ring, .hold[data-paused="1"] .hold-big { opacity: .55; }

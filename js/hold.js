@@ -40,7 +40,7 @@ function intervalSpec(item) {
 function holdSave() {
   try {
     const w = active();
-    if (HOLD.on && w) localStorage.setItem(HOLD_KEY, JSON.stringify({ wid: w.id, idx: w.items.indexOf(HOLD.item), rowId: HOLD.rowId, phase: HOLD.phase, end: HOLD.end, len: HOLD.len, t0: HOLD.t0, spec: HOLD.spec, k: HOLD.k, tStart: HOLD.tStart }));
+    if (HOLD.on && w) localStorage.setItem(HOLD_KEY, JSON.stringify({ wid: w.id, idx: w.items.indexOf(HOLD.item), rowId: HOLD.rowId, phase: HOLD.phase, end: HOLD.end, len: HOLD.len, t0: HOLD.t0, spec: HOLD.spec, k: HOLD.k, tStart: HOLD.tStart, paused: !!HOLD.paused, pausedAt: HOLD.pausedAt || 0 }));
     else localStorage.removeItem(HOLD_KEY);
   } catch (e) { /* ignore */ }
 }
@@ -49,7 +49,7 @@ function restoreHold() {
   try {
     const h = JSON.parse(localStorage.getItem(HOLD_KEY) || 'null'); const w = active();
     if (!h || !w || h.wid !== w.id || !w.items[h.idx]) { localStorage.removeItem(HOLD_KEY); return; }
-    Object.assign(HOLD, { on: true, item: w.items[h.idx], rowId: h.rowId, phase: h.phase, end: h.end, len: h.len, t0: h.t0, spec: h.spec || null, k: h.k || 0, tStart: h.tStart || h.t0, lastSec: null });
+    Object.assign(HOLD, { on: true, item: w.items[h.idx], rowId: h.rowId, phase: h.phase, end: h.end, len: h.len, t0: h.t0, spec: h.spec || null, k: h.k || 0, tStart: h.tStart || h.t0, paused: !!h.paused, pausedAt: h.pausedAt || 0, lastSec: null });
     const row = holdRow(); if (!row || row.done) { holdStop(true); return; }
     clearInterval(HOLD.iv); HOLD.iv = setInterval(holdTick, 100); holdDraw();
   } catch (e) { /* ignore */ }
@@ -62,7 +62,7 @@ function holdPhase(phase, sec) {
 }
 function holdRow() { const w = active(); return w && HOLD.item && ensureRows(w, HOLD.item).find((r) => r.id === HOLD.rowId); }
 function holdTick() {
-  if (!HOLD.on) return;
+  if (!HOLD.on || HOLD.paused) return;
   const left = (HOLD.end - Date.now()) / 1000;
   const sec = Math.ceil(left);
   const timed = ['work', 'on', 'off'].includes(HOLD.phase);
@@ -93,7 +93,7 @@ function holdFinish(held) {
   if (ex.type === 'dt' && w.items[w.cur] === item && !(row.d > 0)) { UI.selRow = row.id; render(); toast('Time logged — add the distance'); }
 }
 function holdStop(quiet) {
-  clearInterval(HOLD.iv); HOLD.iv = null; HOLD.on = false; HOLD.phase = null; holdSave();
+  clearInterval(HOLD.iv); HOLD.iv = null; HOLD.on = false; HOLD.phase = null; HOLD.paused = false; holdSave();
   const el = document.getElementById('hold'); if (el) el.remove();
   if (!quiet) render();
 }
@@ -103,15 +103,16 @@ function holdDraw() {
   let el = document.getElementById('hold');
   if (!el) { el = document.createElement('div'); el.id = 'hold'; el.className = 'hold'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Timed set'); document.body.appendChild(el); }
   const row = holdRow(); const ex = HOLD.item && D.exercises[HOLD.item.exId];
-  const left = Math.max(0, (HOLD.end - Date.now()) / 1000);
+  const nowT = HOLD.paused ? HOLD.pausedAt : Date.now();
+  const left = Math.max(0, (HOLD.end - nowT) / 1000);
   const frac = HOLD.len ? 1 - left / HOLD.len : 0;
   const R = 108, C = 2 * Math.PI * R;
-  const label = HOLD.phase === 'on' ? 'ON' : HOLD.phase === 'off' ? 'Rest' : HOLD.phase === 'prep' ? 'Get ready' : HOLD.phase === 'switch' ? 'Switch side' : ex && ['dt', 'time'].includes(ex.type) && ex.cat !== 'Core' && ex.cat !== 'Mobility' && ex.cat !== 'Legs' ? 'Go' : ex && ex.type === 'dt' ? 'Go' : 'Hold';
+  const label = HOLD.paused ? 'Paused' : HOLD.phase === 'on' ? 'ON' : HOLD.phase === 'off' ? 'Rest' : HOLD.phase === 'prep' ? 'Get ready' : HOLD.phase === 'switch' ? 'Switch side' : ex && ['dt', 'time'].includes(ex.type) && ex.cat !== 'Core' && ex.cat !== 'Mobility' && ex.cat !== 'Legs' ? 'Go' : ex && ex.type === 'dt' ? 'Go' : 'Hold';
   const side = row && row.side ? (row.side === 'L' ? 'Left side' : 'Right side') : '';
   const big = HOLD.phase === 'work' ? fmtClock(Math.ceil(left)) : String(Math.ceil(left) || 1);
   const iv = HOLD.spec && (HOLD.phase === 'on' || HOLD.phase === 'off');
   const col = HOLD.phase === 'on' ? 'url(#pk-go)' : HOLD.phase === 'off' ? 'var(--muted)' : HOLD.phase === 'work' ? (row && row.side === 'R' ? 'url(#pk-R)' : row && row.side === 'L' ? 'url(#pk-L)' : 'url(#pk-go)') : 'var(--muted)';
-  el.dataset.phase = HOLD.phase;
+  el.dataset.phase = HOLD.phase; el.dataset.paused = HOLD.paused ? '1' : '';
   el.innerHTML = `<div class="hold-in">
     <div class="hold-ex">${ex ? esc(ex.name) : ''}</div>
     <div class="hold-ph">${label}${side ? ' · ' + side : ''}</div>
@@ -119,14 +120,21 @@ function holdDraw() {
       <circle cx="120" cy="120" r="${R}" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(frac * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 120 120)"/></svg>
     <div class="hold-big ${HOLD.phase === 'work' ? '' : 'count'}">${big}</div>
     <div class="hold-sub">${iv ? `Round ${HOLD.k} of ${HOLD.spec.n} · ${HOLD.spec.on} s on / ${HOLD.spec.off} s off` : HOLD.phase === 'work' ? 'of ' + fmtT(HOLD.len) : HOLD.phase === 'switch' ? 'then ' + fmtT(row ? row.t : 0) : 'then ' + fmtT(row ? row.t : 0)}</div>
-    <button class="btn outline big hold-stop" data-act="hold-stop">${HOLD.phase === 'work' ? 'Stop · keep ' + fmtT(Math.max(1, Math.round((Date.now() - HOLD.t0) / 1000))) : iv ? 'Stop · keep ' + fmtT(Math.max(1, Math.round((Date.now() - HOLD.tStart) / 1000))) : 'Cancel'}</button>
+    <div class="hold-btns"><button class="btn ${HOLD.paused ? 'primary' : 'outline'} big hold-pause" data-act="hold-pause">${HOLD.paused ? svg('play', 18, 2) + ' Resume' : '❚❚ Pause'}</button>
+    <button class="btn outline big hold-stop" data-act="hold-stop">${HOLD.phase === 'work' ? 'Stop · keep ' + fmtT(Math.max(1, Math.round((nowT - HOLD.t0) / 1000))) : iv ? 'Stop · keep ' + fmtT(Math.max(1, Math.round((nowT - HOLD.tStart) / 1000))) : 'Cancel'}</button></div>
   </div>`;
 }
 
 document.addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-act]'); if (!b) return;
   if (b.dataset.act === 'hold-start') holdStart();
+  else if (b.dataset.act === 'hold-pause') {
+    if (!HOLD.paused) { HOLD.paused = true; HOLD.pausedAt = Date.now(); }
+    else { const gap = Date.now() - HOLD.pausedAt; HOLD.end += gap; HOLD.t0 += gap; if (HOLD.tStart) HOLD.tStart += gap; HOLD.paused = false; HOLD.lastSec = null; }
+    holdSave(); holdDraw();
+  }
   else if (b.dataset.act === 'hold-stop') {
+    if (HOLD.paused) { const gap = Date.now() - HOLD.pausedAt; HOLD.end += gap; HOLD.t0 += gap; if (HOLD.tStart) HOLD.tStart += gap; HOLD.paused = false; }
     if (HOLD.phase === 'work') holdFinish((Date.now() - HOLD.t0) / 1000);
     else if (HOLD.phase === 'on' || HOLD.phase === 'off') holdFinish((Date.now() - HOLD.tStart) / 1000);
     else holdStop();
