@@ -1,7 +1,7 @@
 /* Peak — app logic (vanilla JS, no build step). */
 'use strict';
 
-const APP_VERSION = '1.24.1';
+const APP_VERSION = '1.24.2';
 const STORE_KEY = 'peak.v1';
 
 /* ---------- helpers ---------- */
@@ -745,6 +745,11 @@ function viewSession() {
 }
 
 /* small "i" that reveals a one-line explanation (pure DOM toggle: never re-renders a form) */
+/* the exercise opens (or folds) where it is: keep it at the same place on the screen */
+function keepAt(sel, y0) {
+  const el = document.querySelector(sel); if (!el) return;
+  const dy = el.getBoundingClientRect().top - y0; if (Math.abs(dy) > 1) window.scrollBy(0, dy);
+}
 /* bring the open exercise just under the header */
 function scrollToCur(smooth) {
   requestAnimationFrame(() => {
@@ -925,8 +930,8 @@ document.addEventListener('click', (ev) => {
     case 'selex': { const i = Number(b.dataset.i); UI.selItems = UI.selItems.includes(i) ? UI.selItems.filter((x) => x !== i) : UI.selItems.concat(i); render(); break; }
     case 'sel-cancel': UI.selMode = false; UI.selItems = []; render(); break;
     case 'sel-delete': if (w && UI.selItems.length) deleteSelected(w); break;
-    case 'collapse': UI.collapsed = true; render(); break;
-    case 'cur': if (w) { UI.collapsed = false; UI.noteOpen = null; w.cur = Number(b.dataset.i); UI.selRow = null; UI.lastSet = null; save(); render(); scrollToCur(); } break;
+    case 'collapse': { const y0 = (b.closest('.card.current') || b).getBoundingClientRect().top; const i0 = w ? w.cur : 0; UI.collapsed = true; render(); keepAt(`.ex-row[data-i="${i0}"]`, y0); break; }
+    case 'cur': if (w) { const y0 = b.getBoundingClientRect().top; UI.collapsed = false; UI.noteOpen = null; w.cur = Number(b.dataset.i); UI.selRow = null; UI.lastSet = null; save(); render(); keepAt('.card.current', y0); } break;
     case 'selrow': { UI.selRow = b.dataset.id; const fs = w && w.sets.find((x) => x.id === b.dataset.id); if (fs) UI.lastSet = fs.id; render(); break; }
     case 'check': if (w) toggleRow(w, w.items[w.cur], b.dataset.id); break;
     case 'addrow': if (w) addRow(w, w.items[w.cur]); break;
